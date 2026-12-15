@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Backup heater hours", "nl": "Draaiuren bijverwarming" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "units": { "en": "h", "nl": "u" },
+  "decimals": 0,
+  "icon": "/assets/capabilities/hours.svg"
+}

@@ -1,0 +1,1305 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.gheylen.ithomonitoring",
+  "version": "1.0.0",
+  "compatibility": ">=13.6.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Itho Daalderop WPU",
+    "nl": "Itho Daalderop WPU"
+  },
+  "description": {
+    "en": "Follow your heat pump's temperatures, mode and energy use",
+    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp"
+  },
+  "category": [
+    "climate"
+  ],
+  "tags": {
+    "en": [
+      "itho",
+      "daalderop",
+      "heat pump",
+      "wpu",
+      "monitoring",
+      "hot water"
+    ],
+    "nl": [
+      "itho",
+      "daalderop",
+      "warmtepomp",
+      "wpu",
+      "monitoring",
+      "warm water",
+      "boiler"
+    ]
+  },
+  "permissions": [],
+  "brandColor": "#1F4E79",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "gheylen"
+  },
+  "homepage": "https://github.com/gheylen/homey-itho-monitoring",
+  "source": "https://github.com/gheylen/homey-itho-monitoring",
+  "support": "https://github.com/gheylen/homey-itho-monitoring/issues",
+  "bugs": {
+    "url": "https://github.com/gheylen/homey-itho-monitoring/issues"
+  },
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "data_problem",
+        "title": {
+          "en": "Itho data problem",
+          "nl": "Probleem met de gegevens van Itho"
+        },
+        "hint": {
+          "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",
+          "nl": "Gaat één keer af voor elk probleem dat een uur duurt: Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld ze met Diagnose kopiëren op die pagina."
+        },
+        "tokens": [
+          {
+            "name": "what",
+            "type": "string",
+            "title": {
+              "en": "What",
+              "nl": "Wat"
+            },
+            "example": {
+              "en": "Live values: metric T_BoilTop is missing",
+              "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt"
+            }
+          }
+        ]
+      },
+      {
+        "id": "login_expired",
+        "title": {
+          "en": "The Itho login expired",
+          "nl": "De Itho-login is verlopen"
+        },
+        "hint": {
+          "en": "Fires once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
+          "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren."
+        }
+      },
+      {
+        "id": "mode_changed",
+        "title": {
+          "en": "The mode changed",
+          "nl": "De modus veranderde"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "example": {
+              "en": "Hot water",
+              "nl": "Warm water"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "compressor_changed",
+        "title": {
+          "en": "The compressor started or stopped",
+          "nl": "De compressor startte of stopte"
+        },
+        "tokens": [
+          {
+            "name": "running",
+            "type": "boolean",
+            "title": {
+              "en": "Running",
+              "nl": "Draait"
+            },
+            "example": true
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "temperature_changed",
+        "title": {
+          "en": "A temperature changed",
+          "nl": "Een temperatuur veranderde"
+        },
+        "titleFormatted": {
+          "en": "[[sensor]] changed",
+          "nl": "[[sensor]] veranderde"
+        },
+        "hint": {
+          "en": "Fires on every new value of the chosen temperature.",
+          "nl": "Gaat af bij elke nieuwe waarde van de gekozen temperatuur."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          },
+          {
+            "name": "sensor",
+            "type": "dropdown",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "values": [
+              {
+                "id": "room",
+                "label": {
+                  "en": "Room temperature",
+                  "nl": "Kamertemperatuur"
+                }
+              },
+              {
+                "id": "outdoor",
+                "label": {
+                  "en": "Outdoor temperature",
+                  "nl": "Buitentemperatuur"
+                }
+              },
+              {
+                "id": "tank_top",
+                "label": {
+                  "en": "Tank top temperature",
+                  "nl": "Temperatuur boiler boven"
+                }
+              },
+              {
+                "id": "tank_bottom",
+                "label": {
+                  "en": "Tank bottom temperature",
+                  "nl": "Temperatuur boiler onder"
+                }
+              },
+              {
+                "id": "source_in",
+                "label": {
+                  "en": "Ground loop in temperature",
+                  "nl": "Temperatuur bron in"
+                }
+              },
+              {
+                "id": "source_out",
+                "label": {
+                  "en": "Ground loop out temperature",
+                  "nl": "Temperatuur bron uit"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature °C",
+              "nl": "Temperatuur °C"
+            },
+            "example": 21.5
+          }
+        ]
+      },
+      {
+        "id": "fault_logged",
+        "title": {
+          "en": "A fault was logged",
+          "nl": "Er is een storing gelogd"
+        },
+        "hint": {
+          "en": "Fires for a fault code that was not logged during the quiet period before it (14 days). Itho logs faults per day; the check runs every hour.",
+          "nl": "Gaat af voor een storingscode die in de rustperiode ervoor niet gelogd werd (14 dagen). Itho logt storingen per dag; de controle loopt elk uur."
+        },
+        "tokens": [
+          {
+            "name": "code",
+            "type": "number",
+            "title": {
+              "en": "Code",
+              "nl": "Code"
+            },
+            "example": 36
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": {
+              "en": "36 - OpenTherm communicatie fout",
+              "nl": "36 - OpenTherm communicatie fout"
+            }
+          },
+          {
+            "name": "date",
+            "type": "string",
+            "title": {
+              "en": "Date",
+              "nl": "Datum"
+            },
+            "example": {
+              "en": "31 Jan 2026",
+              "nl": "31 jan 2026"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "hot_water_low",
+        "title": {
+          "en": "Hot water is low",
+          "nl": "Warm water is laag"
+        },
+        "hint": {
+          "en": "Fires at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",
+          "nl": "Gaat hoogstens één keer per dag af, wanneer de boiler bovenaan onder de drempel zit binnen het tijdvenster. Beide zijn instellingen van de warmtepomp."
+        },
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Tank top °C",
+              "nl": "Boiler boven °C"
+            },
+            "example": 38.5
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "water_pressure_low",
+        "title": {
+          "en": "The water pressure dropped below the limit",
+          "nl": "De waterdruk zakte onder de grens"
+        },
+        "hint": {
+          "en": "Fires once when the heating water pressure falls below the limit in the heat pump's settings (default 1.0 bar). It fires again only after the pressure rose above the limit plus 0.2 bar.",
+          "nl": "Gaat één keer af wanneer de waterdruk van de verwarming onder de grens in de instellingen van de warmtepomp zakt (standaard 1,0 bar). Pas als de druk weer boven de grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+        },
+        "tokens": [
+          {
+            "name": "pressure",
+            "type": "number",
+            "title": {
+              "en": "Pressure bar",
+              "nl": "Druk bar"
+            },
+            "example": 0.9
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "backup_heater_started",
+        "title": {
+          "en": "The backup heater started",
+          "nl": "De elektrische bijverwarming startte"
+        },
+        "hint": {
+          "en": "Fires when the electric backup heater switches on for heating or hot water, also for a run shorter than the 5-minute poll (seen from its start counter).",
+          "nl": "Gaat af wanneer de elektrische bijverwarming aanslaat voor verwarming of warm water, ook bij een beurt korter dan de ophaalronde van 5 minuten (gezien aan de startteller)."
+        },
+        "tokens": [
+          {
+            "name": "circuit",
+            "type": "string",
+            "title": {
+              "en": "Heating or hot water",
+              "nl": "Verwarming of warm water"
+            },
+            "example": {
+              "en": "Hot water",
+              "nl": "Warm water"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "tank_top_below",
+        "title": {
+          "en": "The tank top dropped below…",
+          "nl": "De boiler bovenaan zakte onder…"
+        },
+        "titleFormatted": {
+          "en": "The tank top dropped below [[temperature]] °C",
+          "nl": "De boiler bovenaan zakte onder [[temperature]] °C"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          },
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "placeholder": {
+              "en": "45",
+              "nl": "45"
+            },
+            "min": 0,
+            "max": 90,
+            "step": 0.5
+          }
+        ],
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Tank top °C",
+              "nl": "Boiler boven °C"
+            },
+            "example": 44.5
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "mode_is",
+        "title": {
+          "en": "The mode !{{is|is not}}…",
+          "nl": "De modus !{{is|is niet}}…"
+        },
+        "titleFormatted": {
+          "en": "The mode !{{is|is not}} [[mode]]",
+          "nl": "De modus !{{is|is niet}} [[mode]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "values": [
+              {
+                "id": "heating",
+                "label": {
+                  "en": "Heating",
+                  "nl": "Verwarmen"
+                }
+              },
+              {
+                "id": "hot_water",
+                "label": {
+                  "en": "Hot water",
+                  "nl": "Warm water"
+                }
+              },
+              {
+                "id": "cooling",
+                "label": {
+                  "en": "Cooling",
+                  "nl": "Koelen"
+                }
+              },
+              {
+                "id": "standby",
+                "label": {
+                  "en": "Standby",
+                  "nl": "Stand-by"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "compressor_running",
+        "title": {
+          "en": "The compressor !{{is|is not}} running",
+          "nl": "De compressor !{{draait|draait niet}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      },
+      {
+        "id": "temperature_is",
+        "title": {
+          "en": "A temperature !{{is|is not}} below or above…",
+          "nl": "Een temperatuur !{{is|is niet}} lager of hoger dan…"
+        },
+        "titleFormatted": {
+          "en": "[[sensor]] !{{is|is not}} [[comparison]] [[temperature]] °C",
+          "nl": "[[sensor]] !{{is|is niet}} [[comparison]] [[temperature]] °C"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          },
+          {
+            "name": "sensor",
+            "type": "dropdown",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "values": [
+              {
+                "id": "room",
+                "label": {
+                  "en": "Room temperature",
+                  "nl": "Kamertemperatuur"
+                }
+              },
+              {
+                "id": "outdoor",
+                "label": {
+                  "en": "Outdoor temperature",
+                  "nl": "Buitentemperatuur"
+                }
+              },
+              {
+                "id": "tank_top",
+                "label": {
+                  "en": "Tank top temperature",
+                  "nl": "Temperatuur boiler boven"
+                }
+              },
+              {
+                "id": "tank_bottom",
+                "label": {
+                  "en": "Tank bottom temperature",
+                  "nl": "Temperatuur boiler onder"
+                }
+              },
+              {
+                "id": "source_in",
+                "label": {
+                  "en": "Ground loop in temperature",
+                  "nl": "Temperatuur bron in"
+                }
+              },
+              {
+                "id": "source_out",
+                "label": {
+                  "en": "Ground loop out temperature",
+                  "nl": "Temperatuur bron uit"
+                }
+              }
+            ]
+          },
+          {
+            "name": "comparison",
+            "type": "dropdown",
+            "title": {
+              "en": "Below or above",
+              "nl": "Lager of hoger"
+            },
+            "values": [
+              {
+                "id": "below",
+                "label": {
+                  "en": "below",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "above",
+                "label": {
+                  "en": "above",
+                  "nl": "hoger dan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "placeholder": {
+              "en": "20",
+              "nl": "20"
+            },
+            "min": -50,
+            "max": 95,
+            "step": 0.5
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "refresh",
+        "title": {
+          "en": "Read the values now",
+          "nl": "Waarden nu ophalen"
+        },
+        "hint": {
+          "en": "Asks Itho's portal for the latest values right away. Itho's values are usually 5 to 10 minutes old.",
+          "nl": "Vraagt meteen de laatste waarden op bij het portaal van Itho. De waarden van Itho zijn meestal 5 à 10 minuten oud."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wpu"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Heat pump (WPU)",
+        "nl": "Warmtepomp (WPU)"
+      },
+      "class": "heatpump",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "capabilities": [
+        "itho_mode",
+        "itho_compressor",
+        "itho_backup_heater",
+        "measure_temperature.room",
+        "itho_setpoint",
+        "measure_temperature.outdoor",
+        "measure_temperature.tank_top",
+        "measure_temperature.tank_bottom",
+        "measure_temperature.source_in",
+        "measure_temperature.source_out",
+        "itho_water_pressure",
+        "itho_hot_water_litres",
+        "meter_power",
+        "meter_power.heating",
+        "meter_power.hot_water",
+        "meter_power.cooling",
+        "meter_power.standby",
+        "itho_backup_heater_hours",
+        "itho_efficiency",
+        "alarm_generic",
+        "itho_last_fault"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature.room": {
+          "title": {
+            "en": "Room temperature",
+            "nl": "Kamertemperatuur"
+          }
+        },
+        "measure_temperature.outdoor": {
+          "title": {
+            "en": "Outdoor temperature",
+            "nl": "Buitentemperatuur"
+          }
+        },
+        "measure_temperature.tank_top": {
+          "title": {
+            "en": "Tank top",
+            "nl": "Boiler boven"
+          }
+        },
+        "measure_temperature.tank_bottom": {
+          "title": {
+            "en": "Tank bottom",
+            "nl": "Boiler onder"
+          }
+        },
+        "measure_temperature.source_in": {
+          "title": {
+            "en": "Ground loop in",
+            "nl": "Bron in"
+          }
+        },
+        "measure_temperature.source_out": {
+          "title": {
+            "en": "Ground loop out",
+            "nl": "Bron uit"
+          }
+        },
+        "meter_power": {
+          "title": {
+            "en": "Energy total",
+            "nl": "Energie totaal"
+          },
+          "decimals": 0
+        },
+        "meter_power.heating": {
+          "title": {
+            "en": "Energy heating",
+            "nl": "Energie verwarming"
+          },
+          "decimals": 0
+        },
+        "meter_power.hot_water": {
+          "title": {
+            "en": "Energy hot water",
+            "nl": "Energie warm water"
+          },
+          "decimals": 0
+        },
+        "meter_power.cooling": {
+          "title": {
+            "en": "Energy cooling",
+            "nl": "Energie koeling"
+          },
+          "decimals": 0
+        },
+        "meter_power.standby": {
+          "title": {
+            "en": "Energy standby",
+            "nl": "Energie stand-by"
+          },
+          "decimals": 0
+        },
+        "alarm_generic": {
+          "title": {
+            "en": "Heat pump fault",
+            "nl": "Storing warmtepomp"
+          }
+        }
+      },
+      "energy": {
+        "excludedByDefault": true
+      },
+      "images": {
+        "small": "/drivers/wpu/assets/images/small.png",
+        "large": "/drivers/wpu/assets/images/large.png",
+        "xlarge": "/drivers/wpu/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "logo.png",
+            "title": {
+              "en": "Log in with your Itho Daalderop account",
+              "nl": "Log in met je Itho Daalderop-account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address",
+              "nl": "E-mailadres"
+            },
+            "usernamePlaceholder": {
+              "en": "name@example.com",
+              "nl": "naam@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "nl": "Wachtwoord"
+            },
+            "passwordPlaceholder": {
+              "en": "Password",
+              "nl": "Wachtwoord"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "prev": "login_credentials",
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "logo.png",
+            "title": {
+              "en": "Log in with your Itho Daalderop account",
+              "nl": "Log in met je Itho Daalderop-account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address",
+              "nl": "E-mailadres"
+            },
+            "usernamePlaceholder": {
+              "en": "name@example.com",
+              "nl": "naam@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "nl": "Wachtwoord"
+            },
+            "passwordPlaceholder": {
+              "en": "Password",
+              "nl": "Wachtwoord"
+            }
+          }
+        }
+      ],
+      "id": "wpu",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Heat pump",
+            "nl": "Warmtepomp"
+          },
+          "children": [
+            {
+              "id": "info_model",
+              "type": "label",
+              "label": {
+                "en": "Model",
+                "nl": "Model"
+              },
+              "value": "",
+              "hint": {
+                "en": "As Itho's portal names it.",
+                "nl": "Zoals het portaal van Itho het noemt."
+              }
+            },
+            {
+              "id": "info_type",
+              "type": "label",
+              "label": {
+                "en": "Type",
+                "nl": "Type"
+              },
+              "value": ""
+            },
+            {
+              "id": "info_serial",
+              "type": "label",
+              "label": {
+                "en": "Serial number",
+                "nl": "Serienummer"
+              },
+              "value": "",
+              "hint": {
+                "en": "For a service call. It stays in these settings: the app never puts it in a log or in the diagnostics.",
+                "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose."
+              }
+            },
+            {
+              "id": "info_since",
+              "type": "label",
+              "label": {
+                "en": "Monitored since",
+                "nl": "Gegevens sinds"
+              },
+              "value": "",
+              "hint": {
+                "en": "The first day of Itho's history for this heat pump.",
+                "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp."
+              }
+            },
+            {
+              "id": "info_latest",
+              "type": "label",
+              "label": {
+                "en": "Latest values from Itho",
+                "nl": "Laatste waarden van Itho"
+              },
+              "value": "",
+              "hint": {
+                "en": "Itho's time of the newest values, updated at most once an hour. The status page shows how old they are now.",
+                "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn."
+              }
+            },
+            {
+              "id": "info_history",
+              "type": "label",
+              "label": {
+                "en": "Energy history",
+                "nl": "Energiegeschiedenis"
+              },
+              "value": "",
+              "hint": {
+                "en": "Days of energy history kept on this Homey, and whether the older years are all fetched.",
+                "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Hot water alert",
+            "nl": "Warmwatermelding"
+          },
+          "children": [
+            {
+              "id": "hw_low_threshold",
+              "type": "number",
+              "label": {
+                "en": "Alert below",
+                "nl": "Melding onder"
+              },
+              "hint": {
+                "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
+                "nl": "De temperatuur boven in de boiler waaronder 'Warm water is laag' afgaat, hoogstens één keer per dag."
+              },
+              "value": 40,
+              "min": 20,
+              "max": 70,
+              "step": 0.5,
+              "units": {
+                "en": "°C",
+                "nl": "°C"
+              }
+            },
+            {
+              "id": "hw_window_start",
+              "type": "number",
+              "label": {
+                "en": "Alert from",
+                "nl": "Melding vanaf"
+              },
+              "hint": {
+                "en": "Hour the alert window starts, in your Homey's time zone.",
+                "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey."
+              },
+              "value": 17,
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "units": {
+                "en": "h",
+                "nl": "u"
+              }
+            },
+            {
+              "id": "hw_window_end",
+              "type": "number",
+              "label": {
+                "en": "Alert until",
+                "nl": "Melding tot"
+              },
+              "hint": {
+                "en": "Hour it ends: lower than the start runs past midnight, equal turns the alert off.",
+                "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit."
+              },
+              "value": 22,
+              "min": 0,
+              "max": 24,
+              "step": 1,
+              "units": {
+                "en": "h",
+                "nl": "u"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Water pressure alert",
+            "nl": "Waterdrukmelding"
+          },
+          "children": [
+            {
+              "id": "water_pressure_low",
+              "type": "number",
+              "label": {
+                "en": "Alert below",
+                "nl": "Melding onder"
+              },
+              "hint": {
+                "en": "The heating water pressure below which 'The water pressure dropped below the limit' fires. It fires again only after the pressure rose above this limit plus 0.2 bar.",
+                "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+              },
+              "value": 1,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.1,
+              "units": {
+                "en": "bar",
+                "nl": "bar"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "widgets": {
+    "energy": {
+      "name": {
+        "en": "Energy by mode",
+        "nl": "Energie per modus"
+      },
+      "height": 330,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Heat pump",
+            "nl": "Warmtepomp"
+          },
+          "hint": {
+            "en": "Leave empty when you have one heat pump.",
+            "nl": "Laat leeg als je één warmtepomp hebt."
+          }
+        },
+        {
+          "id": "period",
+          "type": "dropdown",
+          "title": {
+            "en": "Period",
+            "nl": "Periode"
+          },
+          "value": "year",
+          "values": [
+            {
+              "id": "month",
+              "title": {
+                "en": "This month, by day",
+                "nl": "Deze maand, per dag"
+              }
+            },
+            {
+              "id": "year",
+              "title": {
+                "en": "Last 12 months, by month",
+                "nl": "Laatste 12 maanden, per maand"
+              }
+            },
+            {
+              "id": "all",
+              "title": {
+                "en": "All years, by year",
+                "nl": "Alle jaren, per jaar"
+              }
+            }
+          ]
+        }
+      ],
+      "api": {
+        "get": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "energy"
+    },
+    "hotwater": {
+      "name": {
+        "en": "Hot water",
+        "nl": "Warm water"
+      },
+      "height": 270,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Heat pump",
+            "nl": "Warmtepomp"
+          },
+          "hint": {
+            "en": "Leave empty when you have one heat pump.",
+            "nl": "Laat leeg als je één warmtepomp hebt."
+          }
+        }
+      ],
+      "api": {
+        "get": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "hotwater"
+    },
+    "status": {
+      "name": {
+        "en": "Heat pump",
+        "nl": "Warmtepomp"
+      },
+      "height": 270,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Heat pump",
+            "nl": "Warmtepomp"
+          },
+          "hint": {
+            "en": "Leave empty when you have one heat pump.",
+            "nl": "Laat leeg als je één warmtepomp hebt."
+          }
+        }
+      ],
+      "api": {
+        "get": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "status"
+    }
+  },
+  "capabilities": {
+    "itho_backup_heater": {
+      "type": "boolean",
+      "title": {
+        "en": "Backup heater",
+        "nl": "Elektrische bijverwarming"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Backup heater on",
+        "nl": "Bijverwarming aan"
+      },
+      "insightsTitleFalse": {
+        "en": "Backup heater off",
+        "nl": "Bijverwarming uit"
+      },
+      "uiComponent": "sensor",
+      "uiState": false,
+      "icon": "/assets/capabilities/heater.svg"
+    },
+    "itho_backup_heater_hours": {
+      "type": "number",
+      "title": {
+        "en": "Backup heater hours",
+        "nl": "Draaiuren bijverwarming"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "h",
+        "nl": "u"
+      },
+      "decimals": 0,
+      "icon": "/assets/capabilities/hours.svg"
+    },
+    "itho_compressor": {
+      "type": "boolean",
+      "title": {
+        "en": "Compressor",
+        "nl": "Compressor"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Compressor started",
+        "nl": "Compressor gestart"
+      },
+      "insightsTitleFalse": {
+        "en": "Compressor stopped",
+        "nl": "Compressor gestopt"
+      },
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/compressor.svg",
+      "uiState": true
+    },
+    "itho_efficiency": {
+      "type": "number",
+      "title": {
+        "en": "Efficiency (12 months)",
+        "nl": "Rendement (12 maanden)"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "decimals": 1,
+      "icon": "/assets/capabilities/efficiency.svg"
+    },
+    "itho_hot_water_litres": {
+      "type": "number",
+      "title": {
+        "en": "Hot water use",
+        "nl": "Warmwaterverbruik"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "L/day",
+        "nl": "L/dag"
+      },
+      "decimals": 0,
+      "chartType": "column",
+      "icon": "/assets/capabilities/water.svg"
+    },
+    "itho_last_fault": {
+      "type": "string",
+      "title": {
+        "en": "Last fault",
+        "nl": "Laatste storing"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/fault.svg"
+    },
+    "itho_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Mode",
+        "nl": "Modus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/mode.svg",
+      "values": [
+        {
+          "id": "heating",
+          "title": {
+            "en": "Heating",
+            "nl": "Verwarmen"
+          }
+        },
+        {
+          "id": "hot_water",
+          "title": {
+            "en": "Hot water",
+            "nl": "Warm water"
+          }
+        },
+        {
+          "id": "cooling",
+          "title": {
+            "en": "Cooling",
+            "nl": "Koelen"
+          }
+        },
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "nl": "Stand-by"
+          }
+        }
+      ]
+    },
+    "itho_setpoint": {
+      "type": "number",
+      "title": {
+        "en": "Room setpoint",
+        "nl": "Ingestelde temperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "decimals": 1,
+      "chartType": "stepLine",
+      "icon": "/assets/capabilities/setpoint.svg"
+    },
+    "itho_water_pressure": {
+      "type": "number",
+      "title": {
+        "en": "Water pressure",
+        "nl": "Waterdruk"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "bar",
+        "nl": "bar"
+      },
+      "decimals": 1,
+      "icon": "/assets/capabilities/pressure.svg"
+    }
+  }
+}

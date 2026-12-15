@@ -1,0 +1,25 @@
+{
+  "id": "data_problem",
+  "title": {
+    "en": "Itho data problem",
+    "nl": "Probleem met de gegevens van Itho"
+  },
+  "hint": {
+    "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",
+    "nl": "Gaat één keer af voor elk probleem dat een uur duurt: Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld ze met Diagnose kopiëren op die pagina."
+  },
+  "tokens": [
+    {
+      "name": "what",
+      "type": "string",
+      "title": {
+        "en": "What",
+        "nl": "Wat"
+      },
+      "example": {
+        "en": "Live values: metric T_BoilTop is missing",
+        "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt"
+      }
+    }
+  ]
+}

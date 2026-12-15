@@ -1,0 +1,21 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Compressor",
+    "nl": "Compressor"
+  },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Compressor started",
+    "nl": "Compressor gestart"
+  },
+  "insightsTitleFalse": {
+    "en": "Compressor stopped",
+    "nl": "Compressor gestopt"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/compressor.svg",
+  "uiState": true
+}

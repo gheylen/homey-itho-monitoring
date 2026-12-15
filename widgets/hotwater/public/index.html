@@ -1,0 +1,186 @@
+<html>
+<head>
+  <style>
+    :root {
+      --itho-heating: #E8590C;
+      --itho-hot-water: #C2255C;
+      --itho-cooling: #1971C2;
+      --itho-standby: #868E96;
+    }
+    body { margin: 0; }
+    .wrap { display: flex; gap: var(--homey-su-4); align-items: stretch; }
+    .gauge { flex: none; width: 140px; }
+    .gauge svg { width: 140px; height: 200px; display: block; }
+    .gauge text { font-family: inherit; }
+    .gauge .shell { fill: none; stroke: var(--homey-text-color-light); stroke-width: 2; }
+    .gauge .tick { fill: var(--homey-text-color-light); font-size: 10px; }
+    .gauge .val { fill: var(--homey-text-color); font-size: 13px; font-weight: 600; }
+    .gauge .mark { stroke: var(--homey-text-color); stroke-width: 2; }
+    .gauge .limit { stroke: var(--homey-text-color-light); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .gauge .limitTxt { fill: var(--homey-text-color-light); font-size: 10px; }
+    .stats { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--homey-su-3); }
+    .k { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .v { font-size: var(--homey-font-size-large); font-weight: 600; }
+    .sub { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); font-weight: 400; }
+    .running { color: var(--itho-hot-water); }
+    .msg { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); padding: var(--homey-su-4) 0; text-align: center; }
+    .age { margin-top: var(--homey-su-3); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .skel i { display: block; height: 14px; margin: 12px 0; border-radius: 7px; background: rgba(128, 128, 128, 0.18); animation: pulse 1.4s ease-in-out infinite; }
+    .skel i:nth-child(2) { width: 70%; }
+    .skel i:nth-child(3) { width: 45%; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+    .stale > :not(.age) { opacity: 0.45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="skel" class="skel" role="status"><i></i><i></i><i></i></div>
+  <div id="msg" class="msg hidden"></div>
+  <div id="main" class="hidden wrap">
+    <div class="gauge">
+      <svg viewBox="0 0 140 200" id="gauge" role="img"></svg>
+    </div>
+    <div class="stats">
+      <div><div class="k" id="todayK"></div><div class="v"><span id="today"></span> <span class="sub" id="todaySub"></span></div></div>
+      <div><div class="k" id="useK"></div><div class="v" id="use"></div></div>
+      <div><div class="k" id="lastK"></div><div class="v" id="lastRun"></div></div>
+    </div>
+  </div>
+  <div class="age hidden" id="age"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var SVGNS = 'http://www.w3.org/2000/svg';
+      var settings = Homey.getSettings() || {};
+      var deviceId = settings.device && settings.device.id ? settings.device.id : '';
+      var t = function (k) { return Homey.__('widgets.' + k); };
+      var locale = t('locale');
+      var $ = function (id) { return document.getElementById(id); };
+      var last = null;
+      var readied = false;
+      var MIN = 20, MAX = 70;
+      var TOP = 10, BOTTOM = 190, X = 34, W = 40;
+
+      function y(temp) {
+        var c = Math.max(MIN, Math.min(MAX, temp));
+        return BOTTOM - (c - MIN) / (MAX - MIN) * (BOTTOM - TOP);
+      }
+      function el(name, attrs, parent) {
+        var e = document.createElementNS(SVGNS, name);
+        Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function deg(v, digits) {
+        return typeof v === 'number' ? v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' °C' : '–';
+      }
+      function clock(ms) {
+        return new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      }
+      function when(ms) {
+        var d = new Date(ms);
+        var now = new Date();
+        var y1 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        if (d.toDateString() === now.toDateString()) return t('today').toLowerCase() + ' ' + clock(ms);
+        if (d.toDateString() === y1.toDateString()) return t('yesterday') + ' ' + clock(ms);
+        return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) + ' ' + clock(ms);
+      }
+      // Data older than 30 minutes is shown greyed out, with its age.
+      var STALE_MS = 30 * 60 * 1000;
+      function ageText(dataAt) {
+        if (typeof dataAt !== 'number') return '';
+        var min = Math.max(0, Math.round((Date.now() - dataAt) / 60000));
+        if (min < 1) return t('ago_now');
+        if (min < 120) return t('ago_min').replace('{n}', String(min));
+        return t('ago_hour').replace('{n}', String(Math.round(min / 60)));
+      }
+      function showAge(d) {
+        var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
+        $('age').classList.toggle('hidden', !shown);
+        if (!shown) return;
+        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+      }
+      function message(text) {
+        $('skel').classList.add('hidden');
+        $('msg').textContent = text;
+        $('msg').classList.remove('hidden');
+        $('main').classList.add('hidden');
+      }
+      function drawGauge(d) {
+        var svg = $('gauge');
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var defs = el('defs', {}, svg);
+        var clip = el('clipPath', { id: 'tankClip' }, defs);
+        el('rect', { x: X, y: TOP, width: W, height: BOTTOM - TOP, rx: 16 }, clip);
+        var grad = el('linearGradient', { id: 'water', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+        el('stop', { offset: '0%', 'stop-color': 'var(--itho-hot-water)', 'stop-opacity': 0.85 }, grad);
+        el('stop', { offset: '100%', 'stop-color': 'var(--itho-hot-water)', 'stop-opacity': 0.25 }, grad);
+        // scale ends only; the threshold gets its own label on the left
+        [MIN, MAX].forEach(function (c) {
+          if (typeof d.threshold === 'number' && Math.abs(d.threshold - c) < 5) return;
+          var tx = el('text', { class: 'tick', x: X - 6, y: y(c) + 3, 'text-anchor': 'end' }, svg);
+          tx.textContent = c + '°';
+        });
+        if (typeof d.tankTop === 'number') {
+          el('rect', { x: X, y: y(d.tankTop), width: W, height: BOTTOM - y(d.tankTop), fill: 'url(#water)', 'clip-path': 'url(#tankClip)' }, svg);
+        }
+        el('rect', { class: 'shell', x: X, y: TOP, width: W, height: BOTTOM - TOP, rx: 16 }, svg);
+        if (typeof d.threshold === 'number') {
+          el('line', { class: 'limit', x1: X - 4, x2: X + W + 4, y1: y(d.threshold), y2: y(d.threshold) }, svg);
+          var lt = el('text', { class: 'limitTxt', x: X - 6, y: y(d.threshold) + 3, 'text-anchor': 'end' }, svg);
+          lt.textContent = Math.round(d.threshold) + '°';
+          var tip = el('title', {}, lt);
+          tip.textContent = t('threshold').replace('{t}', deg(d.threshold, 0));
+        }
+        [['tankTop', -1], ['tankBottom', 1]].forEach(function (p) {
+          var v = d[p[0]];
+          if (typeof v !== 'number') return;
+          el('line', { class: 'mark', x1: X + 6, x2: X + W - 6, y1: y(v), y2: y(v) }, svg);
+          var lbl = el('text', { class: 'val', x: X + W + 6, y: y(v) + (p[1] < 0 ? -4 : 12) }, svg);
+          lbl.textContent = deg(v, 1);
+          var tip = el('title', {}, lbl);
+          tip.textContent = t(p[0] === 'tankTop' ? 'tank_top' : 'tank_bottom');
+        });
+      }
+      function render(d) {
+        last = d;
+        if (!d || d.error) { message(t(d && d.error ? d.error : 'error')); return; }
+        if (d.loginExpired) { message(t('login_expired')); return; }
+        if (d.tankTop === null && d.litres === null) { message(t(d.available ? 'no_data' : 'unavailable')); return; }
+        $('msg').classList.add('hidden');
+        $('skel').classList.add('hidden');
+        $('main').classList.remove('hidden');
+        drawGauge(d);
+
+        $('todayK').textContent = t('today');
+        var k = d.kwhToday;
+        $('today').textContent = k && typeof k.value === 'number' ? k.value.toLocaleString(locale, { maximumFractionDigits: 1 }) + ' kWh' : '–';
+        $('todaySub').textContent = k ? (k.fromMidnight ? t('since_midnight') : t('since_time').replace('{t}', clock(k.since))) : '';
+
+        $('useK').textContent = t('use');
+        $('use').textContent = typeof d.litres === 'number' ? Math.round(d.litres).toLocaleString(locale) + ' ' + t('litres_day') : '–';
+
+        $('lastK').textContent = t('last_run');
+        var run = d.run;
+        var lastRun = $('lastRun');
+        lastRun.classList.toggle('running', Boolean(run && run.running));
+        if (run && run.running && run.startedAt) lastRun.textContent = t('running_since').replace('{t}', clock(run.startedAt));
+        else if (run && run.endedAt) lastRun.textContent = when(run.endedAt);
+        else lastRun.textContent = t('never');
+      }
+      function load() {
+        return Homey.api('GET', '/?device=' + encodeURIComponent(deviceId))
+          .then(function (d) { render(d); showAge(d); })
+          .catch(function () { if (!last) message(t('error')); })
+          .then(function () { if (!readied) { readied = true; Homey.ready(); } });
+      }
+      $('skel').setAttribute('aria-label', t('loading'));
+      load();
+      setInterval(load, 60 * 1000);
+      // keep "x min ago" current between loads
+      setInterval(function () { showAge(last); }, 15 * 1000);
+    }
+  </script>
+</body>
+</html>

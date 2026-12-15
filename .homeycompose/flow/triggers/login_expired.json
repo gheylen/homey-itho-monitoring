@@ -1,0 +1,11 @@
+{
+  "id": "login_expired",
+  "title": {
+    "en": "The Itho login expired",
+    "nl": "De Itho-login is verlopen"
+  },
+  "hint": {
+    "en": "Fires once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
+    "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": { "en": "Hot water use", "nl": "Warmwaterverbruik" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "units": { "en": "L/day", "nl": "L/dag" },
+  "decimals": 0,
+  "chartType": "column",
+  "icon": "/assets/capabilities/water.svg"
+}

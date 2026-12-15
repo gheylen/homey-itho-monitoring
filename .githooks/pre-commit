@@ -1,0 +1,31 @@
+#!/bin/sh
+# Pre-commit gate: lint, tests, Homey validation with app.json checked against the staged copy, then a gitleaks
+# secret scan. Install with `npm run hooks`. The homey CLI is used from PATH or npx's cache, never installed here.
+set -eu
+export HOMEY_SKIP_STARTUP_NOTIFIERS=1
+
+npm run lint
+npm test
+
+if command -v homey >/dev/null 2>&1; then
+  homey_cli="homey"
+elif npx --no-install homey --version >/dev/null 2>&1; then
+  homey_cli="npx --no-install homey"
+else
+  homey_cli=""
+fi
+if [ -n "$homey_cli" ]; then
+  $homey_cli app validate --level publish
+  if ! git diff --quiet -- app.json; then
+    echo "pre-commit: validation rebuilt app.json and it differs from the staged copy; stage the new app.json" >&2
+    exit 1
+  fi
+else
+  echo "pre-commit: no homey CLI on PATH or through npx without installing: validation skipped, lint and tests ran" >&2
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner
+else
+  echo "pre-commit: gitleaks not found, secret scan skipped; install it from https://github.com/gitleaks/gitleaks" >&2
+fi

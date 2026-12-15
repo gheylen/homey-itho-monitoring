@@ -1,0 +1,10 @@
+{
+  "0.9.0": {
+    "en": "First public version. It shows your Itho Daalderop heat pump in Homey, read-only: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults, with Flow cards and three dashboard widgets.",
+    "nl": "Eerste publieke versie. Ze toont je Itho Daalderop-warmtepomp in Homey, alleen-lezen: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen, met Flow-kaarten en drie dashboardwidgets."
+  },
+  "1.0.0": {
+    "en": "First release in the Homey App Store.",
+    "nl": "Eerste versie in de Homey App Store."
+  }
+}

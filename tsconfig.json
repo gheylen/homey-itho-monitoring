@@ -1,0 +1,12 @@
+{
+  "//": "For type-aware linting only (eslint-config-athom/homey-app); the app is plain JavaScript and is never compiled.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node"
+  },
+  "include": ["app.js", "api.js", "lib/**/*.js", "drivers/**/*.js", "widgets/**/*.js", "test/**/*.js", "scripts/**/*.js"]
+}

@@ -1,0 +1,13 @@
+{
+ "api_key_b64": "dGVzdC1rZXktMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODk=",
+ "app_id": "11111111-2222-4333-8444-555555555555",
+ "state": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+ "method": "POST",
+ "url": "https://id-monitoring-api.azurewebsites.net/api/v2/realtimemetrics/latestmetrics?state=66666666-7777-4888-9999-aaaaaaaaaaaa",
+ "body": "{\"DeviceIdList\":[\"00000000-0000-4000-8000-000000000001\"]}",
+ "timestamp": "1797245000",
+ "nonce": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+ "body_md5_b64": "eQKWsOVxfHPB2ImreudmWA==",
+ "message": "11111111-2222-4333-8444-555555555555POSThttps%3a%2f%2fid-monitoring-api.azurewebsites.net%2fapi%2fv2%2frealtimemetrics%2flatestmetrics%3fstate%3d66666666-7777-4888-9999-aaaaaaaaaaaa1797245000bbbbbbbb-cccc-4ddd-8eee-ffffffffffffeQKWsOVxfHPB2ImreudmWA==66666666-7777-4888-9999-aaaaaaaaaaaa",
+ "authorization": "Hmac 11111111-2222-4333-8444-555555555555:MGMs/rVuPpDf7dVtBQ9bZ8r5A7jP2mUkBlueYfqgxfw=:bbbbbbbb-cccc-4ddd-8eee-ffffffffffff:1797245000:66666666-7777-4888-9999-aaaaaaaaaaaa"
+}

@@ -1,0 +1,218 @@
+<html>
+<head>
+  <style>
+    :root {
+      --itho-heating: #E8590C;
+      --itho-hot-water: #C2255C;
+      --itho-cooling: #1971C2;
+      --itho-standby: #868E96;
+    }
+    body { margin: 0; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; }
+    .period { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .total { font-size: var(--homey-font-size-large); font-weight: 600; }
+    .total small { font-size: var(--homey-font-size-small); font-weight: 400; color: var(--homey-text-color-light); }
+    svg.chart { width: 100%; height: 170px; display: block; margin-top: var(--homey-su-2); overflow: visible; }
+    .axis { fill: var(--homey-text-color-light); font-size: 10px; font-family: inherit; }
+    .grid { stroke: var(--homey-text-color-light); stroke-opacity: 0.2; stroke-width: 1; }
+    .bar { cursor: pointer; }
+    .bar.sel rect { stroke: var(--homey-text-color); stroke-width: 1; }
+    .marker { fill: var(--homey-text-color-light); }
+    .current { fill-opacity: 0.75; }
+    .detail { min-height: 1.4em; margin-top: var(--homey-su-1); font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--homey-su-1) var(--homey-su-3); margin-top: var(--homey-su-2); font-size: var(--homey-font-size-small); }
+    .legend span.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .legend b { font-weight: 600; }
+    .msg { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); padding: var(--homey-su-4) 0; text-align: center; }
+    .note { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); margin-top: var(--homey-su-1); }
+    .age { margin-top: var(--homey-su-3); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .skel i { display: block; height: 14px; margin: 12px 0; border-radius: 7px; background: rgba(128, 128, 128, 0.18); animation: pulse 1.4s ease-in-out infinite; }
+    .skel i:nth-child(2) { width: 70%; }
+    .skel i:nth-child(3) { width: 45%; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+    .stale > :not(.age) { opacity: 0.45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="skel" class="skel" role="status"><i></i><i></i><i></i></div>
+  <div id="msg" class="msg hidden"></div>
+  <div id="main" class="hidden">
+    <div class="head">
+      <div class="period" id="period"></div>
+      <div class="total" id="total"></div>
+    </div>
+    <svg class="chart" id="chart" viewBox="0 0 320 170"></svg>
+    <div class="detail" id="detail"></div>
+    <div class="legend" id="legend"></div>
+    <div class="note hidden" id="extra"></div>
+    <div class="note hidden" id="note"></div>
+  </div>
+  <div class="age hidden" id="age"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var COLORS = ['var(--itho-heating)', 'var(--itho-hot-water)', 'var(--itho-cooling)', 'var(--itho-standby)'];
+      var KEYS = ['heating', 'hot_water', 'cooling', 'standby'];
+      var SVGNS = 'http://www.w3.org/2000/svg';
+      var settings = Homey.getSettings() || {};
+      var deviceId = settings.device && settings.device.id ? settings.device.id : '';
+      var period = settings.period || 'year';
+      var t = function (k) { return Homey.__('widgets.' + k); };
+      var locale = t('locale');
+      var $ = function (id) { return document.getElementById(id); };
+      var last = null;
+      var selected = null;
+      var readied = false;
+
+      function kwh(v) {
+        return (typeof v === 'number' ? Math.round(v).toLocaleString(locale) : '–') + ' kWh';
+      }
+      function sum(values) {
+        return values.reduce(function (a, v) { return a + (v || 0); }, 0);
+      }
+      function hasData(b) {
+        return b.values.some(function (v) { return v !== null; });
+      }
+      function label(key, long) {
+        if (period === 'all') return key;
+        if (period === 'month') {
+          var d = new Date(key + 'T12:00:00Z');
+          return long ? d.toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }) : String(d.getUTCDate());
+        }
+        var m = new Date(key + '-15T12:00:00Z');
+        return m.toLocaleDateString(locale, long ? { month: 'long', year: 'numeric', timeZone: 'UTC' } : { month: 'narrow', timeZone: 'UTC' });
+      }
+      function el(name, attrs, parent) {
+        var e = document.createElementNS(SVGNS, name);
+        Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      // Data older than 30 minutes is shown greyed out, with its age.
+      var STALE_MS = 30 * 60 * 1000;
+      function ageText(dataAt) {
+        if (typeof dataAt !== 'number') return '';
+        var min = Math.max(0, Math.round((Date.now() - dataAt) / 60000));
+        if (min < 1) return t('ago_now');
+        if (min < 120) return t('ago_min').replace('{n}', String(min));
+        return t('ago_hour').replace('{n}', String(Math.round(min / 60)));
+      }
+      function showAge(d) {
+        var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
+        $('age').classList.toggle('hidden', !shown);
+        if (!shown) return;
+        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+      }
+      function message(text) {
+        $('skel').classList.add('hidden');
+        $('msg').textContent = text;
+        $('msg').classList.remove('hidden');
+        $('main').classList.add('hidden');
+      }
+      function showDetail(b) {
+        if (!b) { $('detail').textContent = t('tap_bar'); return; }
+        var parts = KEYS.map(function (k, i) { return b.values[i] === null ? null : Homey.__('energy.' + k) + ' ' + kwh(b.values[i]); }).filter(Boolean);
+        var text = label(b.key, true) + ': ' + (hasData(b) ? kwh(sum(b.values)) + ' (' + parts.join(', ') + ')' : t('no_history'));
+        if (b.gap) text += ' · ' + t('gap');
+        if (b.reset) text += ' · ' + t('reset');
+        $('detail').textContent = text;
+      }
+      function drawChart(d) {
+        var svg = $('chart');
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        // drawn in CSS pixels at the chart's real width, so text and dots keep their shape
+        var W = Math.round(svg.getBoundingClientRect().width) || 320, H = 170, top = 12, bottom = 18, left = 0;
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var plotH = H - top - bottom;
+        var n = d.buckets.length;
+        var slot = (W - left) / n;
+        var barW = Math.max(2, slot * (n > 20 ? 0.7 : 0.62));
+        var max = Math.max.apply(null, d.buckets.map(function (b) { return sum(b.values); }).concat([1]));
+        [0.5, 1].forEach(function (f) { el('line', { class: 'grid', x1: 0, x2: W, y1: top + plotH * (1 - f), y2: top + plotH * (1 - f) }, svg); });
+        el('line', { class: 'grid', x1: 0, x2: W, y1: top + plotH, y2: top + plotH }, svg);
+        d.buckets.forEach(function (b, i) {
+          var x = left + i * slot + (slot - barW) / 2;
+          var g = el('g', { class: 'bar' + (b.current ? ' current' : '') + (selected === b.key ? ' sel' : '') }, svg);
+          var tip = el('title', {}, g);
+          tip.textContent = label(b.key, true) + ': ' + (hasData(b) ? kwh(sum(b.values)) : t('no_history')) + (b.gap ? ' · ' + t('gap') : '');
+          var y = top + plotH;
+          b.values.forEach(function (v, c) {
+            if (!v) return;
+            var h = v / max * plotH;
+            y -= h;
+            el('rect', { x: x, y: y, width: barW, height: Math.max(h, 0.5), fill: COLORS[c] }, g);
+          });
+          // an invisible full-height hit area makes small bars easy to tap
+          el('rect', { x: left + i * slot, y: top, width: slot, height: plotH, fill: 'transparent' }, g);
+          if (b.gap || b.reset) el('circle', { class: 'marker', cx: x + barW / 2, cy: Math.max(4, y - 5), r: 2.4 }, g);
+          g.addEventListener('click', function () { selected = b.key; drawChart(last); showDetail(b); });
+          var every = n > 20 ? 5 : 1;
+          var dayNum = i + 1;
+          if (n <= 20 || dayNum === 1 || dayNum % every === 0) {
+            var tx = el('text', { class: 'axis', x: x + barW / 2, y: H - 4, 'text-anchor': 'middle' }, svg);
+            tx.textContent = label(b.key, false);
+          }
+        });
+      }
+      function render(d) {
+        last = d;
+        if (!d || d.error) { message(t(d && d.error ? d.error : 'error')); return; }
+        if (d.loginExpired) { message(t('login_expired')); return; }
+        if (!d.buckets || !d.buckets.some(hasData)) {
+          message(d.history && !d.history.backfillDone ? t('backfilling') : t('no_history'));
+          return;
+        }
+        $('msg').classList.add('hidden');
+        $('skel').classList.add('hidden');
+        $('main').classList.remove('hidden');
+        $('period').textContent = t('period_' + d.period);
+        $('total').innerHTML = '';
+        $('total').appendChild(document.createTextNode(kwh(sum(d.totals))));
+        drawChart(d);
+        var current = d.buckets.filter(function (b) { return b.key === selected; })[0];
+        showDetail(current || null);
+        var legend = $('legend');
+        legend.innerHTML = '';
+        KEYS.forEach(function (k, i) {
+          var item = document.createElement('div');
+          var sw = document.createElement('span');
+          sw.className = 'sw';
+          sw.style.background = COLORS[i];
+          var name = document.createTextNode(Homey.__('energy.' + k) + ' ');
+          var share = document.createElement('b');
+          share.textContent = d.shares ? d.shares[i].toLocaleString(locale, { maximumFractionDigits: 0 }) + '%' : '–';
+          item.appendChild(sw);
+          item.appendChild(name);
+          item.appendChild(share);
+          legend.appendChild(item);
+        });
+        // the period's efficiency (an estimate; absent under 30 days) and the heat cooling put into the ground
+        var extra = [];
+        if (d.efficiency && typeof d.efficiency.value === 'number') {
+          extra.push(t('efficiency').replace('{n}', d.efficiency.value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })));
+        }
+        if (typeof d.groundHeatReturnedKwh === 'number') extra.push(t('ground_cooling').replace('{n}', kwh(d.groundHeatReturnedKwh)));
+        $('extra').textContent = extra.join(' · ');
+        $('extra').classList.toggle('hidden', extra.length === 0);
+        $('note').classList.toggle('hidden', !d.history || d.history.backfillDone);
+        $('note').textContent = t('backfilling');
+      }
+      function load() {
+        return Homey.api('GET', '/?device=' + encodeURIComponent(deviceId) + '&period=' + encodeURIComponent(period))
+          .then(function (d) { render(d); showAge(d); })
+          .catch(function () { if (!last) message(t('error')); })
+          .then(function () { if (!readied) { readied = true; Homey.ready(); } });
+      }
+      $('skel').setAttribute('aria-label', t('loading'));
+      load();
+      setInterval(load, 60 * 1000);
+      // keep "x min ago" current between loads
+      setInterval(function () { showAge(last); }, 15 * 1000);
+      // a new widget width redraws the chart at that width
+      window.addEventListener('resize', function () { if (last && last.buckets && !$('main').classList.contains('hidden')) drawChart(last); });
+    }
+  </script>
+</body>
+</html>

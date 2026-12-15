@@ -1,0 +1,62 @@
+{
+  "id": "com.gheylen.ithomonitoring",
+  "version": "1.0.0",
+  "compatibility": ">=13.6.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Itho Daalderop WPU",
+    "nl": "Itho Daalderop WPU"
+  },
+  "description": {
+    "en": "Follow your heat pump's temperatures, mode and energy use",
+    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp"
+  },
+  "category": [
+    "climate"
+  ],
+  "tags": {
+    "en": [
+      "itho",
+      "daalderop",
+      "heat pump",
+      "wpu",
+      "monitoring",
+      "hot water"
+    ],
+    "nl": [
+      "itho",
+      "daalderop",
+      "warmtepomp",
+      "wpu",
+      "monitoring",
+      "warm water",
+      "boiler"
+    ]
+  },
+  "permissions": [],
+  "brandColor": "#1F4E79",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "gheylen"
+  },
+  "homepage": "https://github.com/gheylen/homey-itho-monitoring",
+  "source": "https://github.com/gheylen/homey-itho-monitoring",
+  "support": "https://github.com/gheylen/homey-itho-monitoring/issues",
+  "bugs": {
+    "url": "https://github.com/gheylen/homey-itho-monitoring/issues"
+  },
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+# A published GitHub release vX.Y.Z uploads that version to the Homey App Store as a draft build. Release the
+# draft to Test and submit it for certification in the Homey Developer Tools; Athom approves it before it goes live.
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    # A Homey version cannot be a pre-release, so a GitHub pre-release uploads nothing.
+    if: ${{ !github.event.release.prerelease }}
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Upload to the Homey App Store as a draft
+    needs: ci
+    runs-on: ubuntu-latest
+    # The HOMEY_PAT secret lives in this environment, which only v* tags may use.
+    environment: homey-app-store
+    env:
+      HOMEY_CLI: homey@4.6.4
+      HOMEY_SKIP_STARTUP_NOTIFIERS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: The release names the app's version, and main has it
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./app.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The release tag is $TAG but app.json is version $version: tag it v$version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main: release only what main has."
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - name: Upload the draft build
+        # What Athom's github-action-homey-app-publish runs, with the CLI pinned as in ci.yml.
+        env:
+          HOMEY_HEADLESS: "1"
+          HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
+        run: |
+          if [ -z "$HOMEY_PAT" ]; then
+            echo "::error::No HOMEY_PAT secret in the homey-app-store environment (see CONTRIBUTING.md, Releasing)."
+            exit 1
+          fi
+          npx --yes "$HOMEY_CLI" app publish
+      - name: Link the draft build
+        run: |
+          id=$(node -p "require('./app.json').id")
+          echo "Uploaded as a draft: https://tools.developer.homey.app/apps/app/$id. Release it to Test, then submit it for certification." >> "$GITHUB_STEP_SUMMARY"

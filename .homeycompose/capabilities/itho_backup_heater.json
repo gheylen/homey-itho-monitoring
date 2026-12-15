@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": { "en": "Backup heater", "nl": "Elektrische bijverwarming" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "insightsTitleTrue": { "en": "Backup heater on", "nl": "Bijverwarming aan" },
+  "insightsTitleFalse": { "en": "Backup heater off", "nl": "Bijverwarming uit" },
+  "uiComponent": "sensor",
+  "uiState": false,
+  "icon": "/assets/capabilities/heater.svg"
+}

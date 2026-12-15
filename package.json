@@ -1,0 +1,28 @@
+{
+  "name": "com.gheylen.ithomonitoring",
+  "version": "1.0.0",
+  "description": "Unofficial, read-only Homey app for Itho Daalderop heat pumps via Itho's resident monitoring portal",
+  "main": "app.js",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gheylen/homey-itho-monitoring.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
+    "build": "homey app build",
+    "validate": "homey app validate --level publish",
+    "check": "npm run lint && npm test && npm run validate",
+    "probe": "node scripts/probe.js",
+    "hooks": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-athom": "^4.0.2"
+  }
+}

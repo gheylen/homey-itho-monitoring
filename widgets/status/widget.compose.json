@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Heat pump",
+    "nl": "Warmtepomp"
+  },
+  "height": 270,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Heat pump",
+        "nl": "Warmtepomp"
+      },
+      "hint": {
+        "en": "Leave empty when you have one heat pump.",
+        "nl": "Laat leeg als je één warmtepomp hebt."
+      }
+    }
+  ],
+  "api": {
+    "get": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

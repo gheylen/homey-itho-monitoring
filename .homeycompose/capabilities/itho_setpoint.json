@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Room setpoint",
+    "nl": "Ingestelde temperatuur"
+  },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "decimals": 1,
+  "chartType": "stepLine",
+  "icon": "/assets/capabilities/setpoint.svg"
+}

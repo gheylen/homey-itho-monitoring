@@ -1,0 +1,11 @@
+test/
+scripts/
+docs/
+tsconfig.json
+package-lock.json
+.githooks/
+.editorconfig
+SECURITY.md
+README.md
+CONTRIBUTING.md
+CHANGELOG.md

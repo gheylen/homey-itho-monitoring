@@ -1,0 +1,183 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Heat pump",
+      "nl": "Warmtepomp"
+    },
+    "children": [
+      {
+        "id": "info_model",
+        "type": "label",
+        "label": {
+          "en": "Model",
+          "nl": "Model"
+        },
+        "value": "",
+        "hint": {
+          "en": "As Itho's portal names it.",
+          "nl": "Zoals het portaal van Itho het noemt."
+        }
+      },
+      {
+        "id": "info_type",
+        "type": "label",
+        "label": {
+          "en": "Type",
+          "nl": "Type"
+        },
+        "value": ""
+      },
+      {
+        "id": "info_serial",
+        "type": "label",
+        "label": {
+          "en": "Serial number",
+          "nl": "Serienummer"
+        },
+        "value": "",
+        "hint": {
+          "en": "For a service call. It stays in these settings: the app never puts it in a log or in the diagnostics.",
+          "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose."
+        }
+      },
+      {
+        "id": "info_since",
+        "type": "label",
+        "label": {
+          "en": "Monitored since",
+          "nl": "Gegevens sinds"
+        },
+        "value": "",
+        "hint": {
+          "en": "The first day of Itho's history for this heat pump.",
+          "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp."
+        }
+      },
+      {
+        "id": "info_latest",
+        "type": "label",
+        "label": {
+          "en": "Latest values from Itho",
+          "nl": "Laatste waarden van Itho"
+        },
+        "value": "",
+        "hint": {
+          "en": "Itho's time of the newest values, updated at most once an hour. The status page shows how old they are now.",
+          "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn."
+        }
+      },
+      {
+        "id": "info_history",
+        "type": "label",
+        "label": {
+          "en": "Energy history",
+          "nl": "Energiegeschiedenis"
+        },
+        "value": "",
+        "hint": {
+          "en": "Days of energy history kept on this Homey, and whether the older years are all fetched.",
+          "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn."
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Hot water alert",
+      "nl": "Warmwatermelding"
+    },
+    "children": [
+      {
+        "id": "hw_low_threshold",
+        "type": "number",
+        "label": {
+          "en": "Alert below",
+          "nl": "Melding onder"
+        },
+        "hint": {
+          "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
+          "nl": "De temperatuur boven in de boiler waaronder 'Warm water is laag' afgaat, hoogstens één keer per dag."
+        },
+        "value": 40,
+        "min": 20,
+        "max": 70,
+        "step": 0.5,
+        "units": {
+          "en": "°C",
+          "nl": "°C"
+        }
+      },
+      {
+        "id": "hw_window_start",
+        "type": "number",
+        "label": {
+          "en": "Alert from",
+          "nl": "Melding vanaf"
+        },
+        "hint": {
+          "en": "Hour the alert window starts, in your Homey's time zone.",
+          "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey."
+        },
+        "value": 17,
+        "min": 0,
+        "max": 23,
+        "step": 1,
+        "units": {
+          "en": "h",
+          "nl": "u"
+        }
+      },
+      {
+        "id": "hw_window_end",
+        "type": "number",
+        "label": {
+          "en": "Alert until",
+          "nl": "Melding tot"
+        },
+        "hint": {
+          "en": "Hour it ends: lower than the start runs past midnight, equal turns the alert off.",
+          "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit."
+        },
+        "value": 22,
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "units": {
+          "en": "h",
+          "nl": "u"
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Water pressure alert",
+      "nl": "Waterdrukmelding"
+    },
+    "children": [
+      {
+        "id": "water_pressure_low",
+        "type": "number",
+        "label": {
+          "en": "Alert below",
+          "nl": "Melding onder"
+        },
+        "hint": {
+          "en": "The heating water pressure below which 'The water pressure dropped below the limit' fires. It fires again only after the pressure rose above this limit plus 0.2 bar.",
+          "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+        },
+        "value": 1.0,
+        "min": 0.5,
+        "max": 2.0,
+        "step": 0.1,
+        "units": {
+          "en": "bar",
+          "nl": "bar"
+        }
+      }
+    ]
+  }
+]

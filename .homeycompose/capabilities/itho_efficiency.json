@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": { "en": "Efficiency (12 months)", "nl": "Rendement (12 maanden)" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "decimals": 1,
+  "icon": "/assets/capabilities/efficiency.svg"
+}

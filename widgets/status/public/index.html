@@ -1,0 +1,171 @@
+<html>
+<head>
+  <style>
+    :root {
+      --itho-heating: #E8590C;
+      --itho-hot-water: #C2255C;
+      --itho-cooling: #1971C2;
+      --itho-standby: #868E96;
+    }
+    body { margin: 0; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: var(--homey-su-2); }
+    .mode { display: flex; align-items: center; gap: var(--homey-su-2); font-size: var(--homey-font-size-xlarge); font-weight: 600; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: currentColor; flex: none; }
+    .compressor { display: flex; align-items: center; gap: var(--homey-su-1); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .compressor svg { width: 18px; height: 18px; }
+    .compressor.on { color: var(--homey-text-color); }
+    .compressor.on svg { animation: spin 2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .compressor.on svg { animation: none; } }
+    .body { display: flex; gap: var(--homey-su-4); margin-top: var(--homey-su-3); align-items: stretch; }
+    .tank { flex: none; width: 92px; }
+    .tank svg { width: 92px; height: 160px; display: block; }
+    .tank text { fill: var(--homey-text-color); font-size: 15px; font-weight: 600; font-family: inherit; }
+    .tank .lbl { font-size: 11px; font-weight: 400; }
+    .tank .shell { fill: none; stroke: var(--homey-text-color-light); stroke-width: 2; }
+    .list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--homey-su-3); }
+    .item .k { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .item .v { font-size: var(--homey-font-size-large); font-weight: 600; }
+    .item .sub { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); font-weight: 400; }
+    .age { margin-top: var(--homey-su-3); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
+    .msg { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); padding: var(--homey-su-4) 0; text-align: center; }
+    .skel i { display: block; height: 14px; margin: 12px 0; border-radius: 7px; background: rgba(128, 128, 128, 0.18); animation: pulse 1.4s ease-in-out infinite; }
+    .skel i:nth-child(2) { width: 70%; }
+    .skel i:nth-child(3) { width: 45%; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+    .stale > :not(.age) { opacity: 0.45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="skel" class="skel" role="status"><i></i><i></i><i></i></div>
+  <div id="msg" class="msg hidden"></div>
+  <div id="main" class="hidden">
+    <div class="row">
+      <div id="mode" class="mode"><span class="dot"></span><span id="modeText"></span></div>
+      <div id="compressor" class="compressor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 12c0-4 2-6 4-6M12 12c3.5 2 4.5 4.5 3.5 6.3M12 12c-3.5 2-6 2-7.3.3"/>
+        </svg>
+        <span id="compressorText"></span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="tank">
+        <svg viewBox="0 0 92 160" role="img" id="tankSvg">
+          <defs>
+            <clipPath id="clip"><rect x="16" y="8" width="60" height="144" rx="22"/></clipPath>
+          </defs>
+          <g clip-path="url(#clip)">
+            <rect id="topFill" x="16" y="8" width="60" height="72" fill="var(--itho-hot-water)"/>
+            <rect id="bottomFill" x="16" y="80" width="60" height="72" fill="var(--itho-hot-water)"/>
+          </g>
+          <rect class="shell" x="16" y="8" width="60" height="144" rx="22"/>
+          <text id="topLbl" class="lbl" x="46" y="34" text-anchor="middle"></text>
+          <text id="topVal" x="46" y="54" text-anchor="middle"></text>
+          <text id="bottomLbl" class="lbl" x="46" y="106" text-anchor="middle"></text>
+          <text id="bottomVal" x="46" y="126" text-anchor="middle"></text>
+        </svg>
+      </div>
+      <div class="list">
+        <div class="item"><div class="k" id="roomK"></div><div class="v"><span id="room"></span> <span class="sub" id="setpoint"></span></div></div>
+        <div class="item"><div class="k" id="outdoorK"></div><div class="v" id="outdoor"></div></div>
+      </div>
+    </div>
+    <div class="age hidden" id="age"></div>
+  </div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var MODE_COLORS = { heating: 'var(--itho-heating)', hot_water: 'var(--itho-hot-water)', cooling: 'var(--itho-cooling)', standby: 'var(--itho-standby)' };
+      var settings = Homey.getSettings() || {};
+      var deviceId = settings.device && settings.device.id ? settings.device.id : '';
+      var t = function (k) { return Homey.__('widgets.' + k); };
+      var locale = t('locale');
+      var $ = function (id) { return document.getElementById(id); };
+      var last = null;
+      var readied = false;
+
+      function temp(v) {
+        return typeof v === 'number' ? v.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' °C' : '–';
+      }
+      // The tank colours come with the data (lib/widgets.js tankShade): an opaque fill
+      // that follows the temperature, and text that keeps at least 4.5:1 on it.
+      function darkTheme() {
+        var bg = getComputedStyle(document.documentElement).getPropertyValue('--homey-background-color').trim();
+        var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg);
+        if (m) return (parseInt(m[1], 16) + parseInt(m[2], 16) + parseInt(m[3], 16)) / 3 < 128;
+        return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+      function paint(part, shade) {
+        var s = shade[darkTheme() ? 'dark' : 'light'];
+        $(part + 'Fill').setAttribute('fill', s.fill);
+        $(part + 'Lbl').style.fill = s.text;
+        $(part + 'Val').style.fill = s.text;
+      }
+      // Data older than 30 minutes is shown greyed out, with its age.
+      var STALE_MS = 30 * 60 * 1000;
+      function ageText(dataAt) {
+        if (typeof dataAt !== 'number') return '';
+        var min = Math.max(0, Math.round((Date.now() - dataAt) / 60000));
+        if (min < 1) return t('ago_now');
+        if (min < 120) return t('ago_min').replace('{n}', String(min));
+        return t('ago_hour').replace('{n}', String(Math.round(min / 60)));
+      }
+      function showAge(d) {
+        var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
+        $('age').classList.toggle('hidden', !shown);
+        if (!shown) return;
+        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+      }
+      function message(text) {
+        $('skel').classList.add('hidden');
+        $('msg').textContent = text;
+        $('msg').classList.remove('hidden');
+        $('main').classList.add('hidden');
+      }
+      function render(d) {
+        last = d;
+        if (!d || d.error) { message(t(d && d.error ? d.error : 'error')); return; }
+        if (d.loginExpired) { message(t('login_expired')); return; }
+        if (!d.mode && d.tankTop === null && d.room === null) { message(t(d.available ? 'no_data' : 'unavailable')); return; }
+        $('msg').classList.add('hidden');
+        $('skel').classList.add('hidden');
+        $('main').classList.remove('hidden');
+
+        var mode = d.mode || 'standby';
+        $('mode').style.color = MODE_COLORS[mode] || MODE_COLORS.standby;
+        $('modeText').textContent = Homey.__('mode.' + mode);
+        $('compressor').classList.toggle('on', d.compressor === true);
+        $('compressorText').textContent = d.compressor === null ? '' : t(d.compressor ? 'compressor_on' : 'compressor_off');
+
+        $('topLbl').textContent = t('tank_top');
+        $('bottomLbl').textContent = t('tank_bottom');
+        $('topVal').textContent = temp(d.tankTop);
+        $('bottomVal').textContent = temp(d.tankBottom);
+        paint('top', d.tankTopShade);
+        paint('bottom', d.tankBottomShade);
+
+        $('roomK').textContent = t('room');
+        $('room').textContent = temp(d.room);
+        $('setpoint').textContent = typeof d.setpoint === 'number' ? '/ ' + temp(d.setpoint) : '';
+        $('setpoint').title = t('setpoint');
+        $('outdoorK').textContent = t('outdoor');
+        $('outdoor').textContent = temp(d.outdoor);
+      }
+      function load() {
+        return Homey.api('GET', '/?device=' + encodeURIComponent(deviceId))
+          .then(function (d) { render(d); showAge(d); })
+          .catch(function () { if (!last) message(t('error')); })
+          .then(function () { if (!readied) { readied = true; Homey.ready(); } });
+      }
+      $('skel').setAttribute('aria-label', t('loading'));
+      load();
+      setInterval(load, 60 * 1000);
+      // keep "x min ago" current between loads
+      setInterval(function () { showAge(last); }, 15 * 1000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Keeps the commit-pinned GitHub Actions current. The Homey CLI pin in the workflows is bumped by hand
+# (CONTRIBUTING.md, Releasing).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

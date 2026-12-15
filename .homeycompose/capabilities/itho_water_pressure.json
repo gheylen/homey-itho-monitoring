@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Water pressure", "nl": "Waterdruk" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "units": { "en": "bar", "nl": "bar" },
+  "decimals": 1,
+  "icon": "/assets/capabilities/pressure.svg"
+}

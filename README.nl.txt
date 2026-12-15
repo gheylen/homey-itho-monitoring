@@ -1,0 +1,3 @@
+Bekijk je Itho Daalderop WPU-warmtepomp in Homey. Deze onofficiële app leest hem uit via het bewonersportaal van Itho, met je eigen login, en verandert nooit een instelling. Je krijgt de kamer-, buiten-, boiler- en brontemperaturen, de modus, de compressor, de waterdruk en de bijverwarming, plus warmwaterverbruik, elektriciteit per modus voor Homey Energie, een schatting van het rendement over 12 maanden en de laatste storing van Itho.
+
+Flow-kaarten reageren op een andere modus of temperatuur, een gelogde storing, een lage waterdruk, een start van de bijverwarming of warm water dat te koud wordt, en drie dashboard-widgets geven een overzicht. Getest met een WPU 5G; de waarden lopen vijf à tien minuten achter. De app is niet verbonden aan Itho Daalderop.

@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff; --fg: #1d2329; --muted: #5f6b76; --line: #e3e7eb; --card: #f6f8fa;
+      --ok: #2b8a3e; --bad: #c92a2a; --accent: #1F4E79;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #16191d; --fg: #e8ecef; --muted: #9aa5b1; --line: #2c3238; --card: #1e2227; --ok: #69db7c; --bad: #ff8787; --accent: #74a9d8; }
+    }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 15px; margin: 20px 0 8px; color: var(--accent); }
+    p.intro { margin: 0 0 12px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    .row .k { color: var(--muted); }
+    .row .v { text-align: right; overflow-wrap: anywhere; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    .name { font-weight: 600; margin-bottom: 4px; }
+    ol { list-style: none; margin: 0; padding: 0; }
+    ol li { padding: 4px 0; border-bottom: 1px solid var(--line); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+    ol li .at { color: var(--muted); margin-right: 6px; }
+    button { margin-top: 16px; padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font-size: 14px; }
+    textarea { width: 100%; box-sizing: border-box; height: 140px; margin-top: 8px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <p class="bad hidden" id="error"></p>
+
+  <h2 id="loginH"></h2>
+  <div class="card" id="login"></div>
+  <h2 id="integrationH"></h2>
+  <div class="card" id="integration"></div>
+
+  <h2 id="pumpsH"></h2>
+  <div id="pumps"></div>
+
+  <h2 id="eventsH"></h2>
+  <div class="card"><ol id="events"></ol></div>
+
+  <button id="copy" type="button"></button>
+  <div class="hint" id="copyHint"></div>
+  <textarea id="text" readonly></textarea>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var $ = function (id) { return document.getElementById(id); };
+      var t = function (key, vars) {
+        return String(Homey.__(key)).replace(/\{(\w+)\}/g, function (m, name) { return vars && name in vars ? vars[name] : m; });
+      };
+      var text = '';
+
+      function row(parent, label, value, cls) {
+        var r = document.createElement('div');
+        r.className = 'row';
+        var k = document.createElement('span');
+        k.className = 'k';
+        k.textContent = label;
+        var v = document.createElement('span');
+        v.className = 'v' + (cls ? ' ' + cls : '');
+        v.textContent = value;
+        r.appendChild(k);
+        r.appendChild(v);
+        parent.appendChild(r);
+      }
+
+      function render(s) {
+        var login = $('login');
+        login.textContent = '';
+        row(login, t('settings.account'), s.account || t('settings.none'));
+        var state = { ok: t('settings.login_ok'), expired: t('errors.login_expired'), none: t('settings.login_none') }[s.login];
+        row(login, t('settings.login'), state, s.login === 'ok' ? 'ok' : 'bad');
+        row(login, t('settings.session_expires'), s.expiresAt || t('settings.unknown'));
+        row(login, t('settings.next_renewal'), s.nextRenewalAt || t('settings.none'));
+        if (s.nextLoginAt) row(login, t('settings.next_login'), s.nextLoginAt, 'bad');
+
+        var integration = $('integration');
+        integration.textContent = '';
+        if (s.problems.length === 0) row(integration, t('settings.integration'), t('settings.integration_ok'), 'ok');
+        s.problems.forEach(function (p) {
+          row(integration, t('settings.areas.' + p.area), t('settings.integration_since', { what: p.text || p.what, since: p.since }), 'bad');
+        });
+
+        var pumps = $('pumps');
+        pumps.textContent = '';
+        if (s.heatPumps.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'card';
+          empty.textContent = t('settings.no_heat_pumps');
+          pumps.appendChild(empty);
+        }
+        s.heatPumps.forEach(function (h) {
+          var card = document.createElement('div');
+          card.className = 'card';
+          var name = document.createElement('div');
+          name.className = 'name';
+          name.textContent = h.name;
+          card.appendChild(name);
+          if (!h.available) row(card, t('settings.state'), t('settings.unavailable'), 'bad');
+          row(card, t('settings.data_age'), h.dataAgeMinutes === null ? t('settings.no_data') : t('settings.minutes_ago', { minutes: h.dataAgeMinutes }),
+            h.dataAgeMinutes !== null && h.dataAgeMinutes > 60 ? 'bad' : '');
+          row(card, t('settings.history'), t(h.backfillDone ? 'settings.history_done' : 'settings.history_running', { days: h.historyDays }));
+          row(card, t('settings.efficiency'), typeof h.scop === 'number' ? h.scop.toFixed(1) : t('settings.unknown'));
+          pumps.appendChild(card);
+        });
+
+        var list = $('events');
+        list.textContent = '';
+        if (s.events.length === 0) {
+          var none = document.createElement('li');
+          none.textContent = t('settings.no_events');
+          list.appendChild(none);
+        }
+        s.events.forEach(function (e) {
+          var li = document.createElement('li');
+          var at = document.createElement('span');
+          at.className = 'at';
+          at.textContent = e.at;
+          li.appendChild(at);
+          li.appendChild(document.createTextNode(e.text));
+          list.appendChild(li);
+        });
+        text = s.text;
+        $('text').value = text;
+      }
+
+      function copyFallback() {
+        var area = $('text');
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        $('copyHint').textContent = ok ? t('settings.copied') : t('settings.copy_failed');
+      }
+
+      $('title').textContent = t('settings.title');
+      $('intro').textContent = t('settings.intro');
+      $('loginH').textContent = t('settings.login');
+      $('integrationH').textContent = t('settings.integration');
+      $('pumpsH').textContent = t('settings.heat_pumps');
+      $('eventsH').textContent = t('settings.events');
+      $('copy').textContent = t('settings.copy');
+      $('copyHint').textContent = t('settings.diagnostics_hint');
+      $('copy').addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { $('copyHint').textContent = t('settings.copied'); }, copyFallback);
+        } else {
+          copyFallback();
+        }
+      });
+
+      Homey.api('GET', '/status', null, function (err, status) {
+        if (err || !status) {
+          $('error').textContent = t('settings.load_failed');
+          $('error').classList.remove('hidden');
+        } else {
+          render(status);
+        }
+        Homey.ready();
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# The test suite's signing key is made up: it is base64 of "test-key-0123456789abcdef0123456789".
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "synthetic signing key of the test suite"
+regexes = ['''dGVzdC1rZXktMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODk=''']

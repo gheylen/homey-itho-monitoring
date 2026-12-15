@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Energy by mode",
+    "nl": "Energie per modus"
+  },
+  "height": 330,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Heat pump",
+        "nl": "Warmtepomp"
+      },
+      "hint": {
+        "en": "Leave empty when you have one heat pump.",
+        "nl": "Laat leeg als je één warmtepomp hebt."
+      }
+    },
+    {
+      "id": "period",
+      "type": "dropdown",
+      "title": {
+        "en": "Period",
+        "nl": "Periode"
+      },
+      "value": "year",
+      "values": [
+        {
+          "id": "month",
+          "title": {
+            "en": "This month, by day",
+            "nl": "Deze maand, per dag"
+          }
+        },
+        {
+          "id": "year",
+          "title": {
+            "en": "Last 12 months, by month",
+            "nl": "Laatste 12 maanden, per maand"
+          }
+        },
+        {
+          "id": "all",
+          "title": {
+            "en": "All years, by year",
+            "nl": "Alle jaren, per jaar"
+          }
+        }
+      ]
+    }
+  ],
+  "api": {
+    "get": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

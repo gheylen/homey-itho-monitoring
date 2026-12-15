@@ -1,0 +1,454 @@
+{
+  "triggers": [
+    {
+      "id": "mode_changed",
+      "title": {
+        "en": "The mode changed",
+        "nl": "De modus veranderde"
+      },
+      "tokens": [
+        {
+          "name": "mode",
+          "type": "string",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "example": {
+            "en": "Hot water",
+            "nl": "Warm water"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compressor_changed",
+      "title": {
+        "en": "The compressor started or stopped",
+        "nl": "De compressor startte of stopte"
+      },
+      "tokens": [
+        {
+          "name": "running",
+          "type": "boolean",
+          "title": {
+            "en": "Running",
+            "nl": "Draait"
+          },
+          "example": true
+        }
+      ]
+    },
+    {
+      "id": "temperature_changed",
+      "title": {
+        "en": "A temperature changed",
+        "nl": "Een temperatuur veranderde"
+      },
+      "titleFormatted": {
+        "en": "[[sensor]] changed",
+        "nl": "[[sensor]] veranderde"
+      },
+      "hint": {
+        "en": "Fires on every new value of the chosen temperature.",
+        "nl": "Gaat af bij elke nieuwe waarde van de gekozen temperatuur."
+      },
+      "args": [
+        {
+          "name": "sensor",
+          "type": "dropdown",
+          "title": {
+            "en": "Temperature",
+            "nl": "Temperatuur"
+          },
+          "values": [
+            {
+              "id": "room",
+              "label": {
+                "en": "Room temperature",
+                "nl": "Kamertemperatuur"
+              }
+            },
+            {
+              "id": "outdoor",
+              "label": {
+                "en": "Outdoor temperature",
+                "nl": "Buitentemperatuur"
+              }
+            },
+            {
+              "id": "tank_top",
+              "label": {
+                "en": "Tank top temperature",
+                "nl": "Temperatuur boiler boven"
+              }
+            },
+            {
+              "id": "tank_bottom",
+              "label": {
+                "en": "Tank bottom temperature",
+                "nl": "Temperatuur boiler onder"
+              }
+            },
+            {
+              "id": "source_in",
+              "label": {
+                "en": "Ground loop in temperature",
+                "nl": "Temperatuur bron in"
+              }
+            },
+            {
+              "id": "source_out",
+              "label": {
+                "en": "Ground loop out temperature",
+                "nl": "Temperatuur bron uit"
+              }
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Temperature °C",
+            "nl": "Temperatuur °C"
+          },
+          "example": 21.5
+        }
+      ]
+    },
+    {
+      "id": "fault_logged",
+      "title": {
+        "en": "A fault was logged",
+        "nl": "Er is een storing gelogd"
+      },
+      "hint": {
+        "en": "Fires for a fault code that was not logged during the quiet period before it (14 days). Itho logs faults per day; the check runs every hour.",
+        "nl": "Gaat af voor een storingscode die in de rustperiode ervoor niet gelogd werd (14 dagen). Itho logt storingen per dag; de controle loopt elk uur."
+      },
+      "tokens": [
+        {
+          "name": "code",
+          "type": "number",
+          "title": {
+            "en": "Code",
+            "nl": "Code"
+          },
+          "example": 36
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "title": {
+            "en": "Description",
+            "nl": "Omschrijving"
+          },
+          "example": {
+            "en": "36 - OpenTherm communicatie fout",
+            "nl": "36 - OpenTherm communicatie fout"
+          }
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "title": {
+            "en": "Date",
+            "nl": "Datum"
+          },
+          "example": {
+            "en": "31 Jan 2026",
+            "nl": "31 jan 2026"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hot_water_low",
+      "title": {
+        "en": "Hot water is low",
+        "nl": "Warm water is laag"
+      },
+      "hint": {
+        "en": "Fires at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",
+        "nl": "Gaat hoogstens één keer per dag af, wanneer de boiler bovenaan onder de drempel zit binnen het tijdvenster. Beide zijn instellingen van de warmtepomp."
+      },
+      "tokens": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Tank top °C",
+            "nl": "Boiler boven °C"
+          },
+          "example": 38.5
+        }
+      ]
+    },
+    {
+      "id": "water_pressure_low",
+      "title": {
+        "en": "The water pressure dropped below the limit",
+        "nl": "De waterdruk zakte onder de grens"
+      },
+      "hint": {
+        "en": "Fires once when the heating water pressure falls below the limit in the heat pump's settings (default 1.0 bar). It fires again only after the pressure rose above the limit plus 0.2 bar.",
+        "nl": "Gaat één keer af wanneer de waterdruk van de verwarming onder de grens in de instellingen van de warmtepomp zakt (standaard 1,0 bar). Pas als de druk weer boven de grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+      },
+      "tokens": [
+        {
+          "name": "pressure",
+          "type": "number",
+          "title": {
+            "en": "Pressure bar",
+            "nl": "Druk bar"
+          },
+          "example": 0.9
+        }
+      ]
+    },
+    {
+      "id": "backup_heater_started",
+      "title": {
+        "en": "The backup heater started",
+        "nl": "De elektrische bijverwarming startte"
+      },
+      "hint": {
+        "en": "Fires when the electric backup heater switches on for heating or hot water, also for a run shorter than the 5-minute poll (seen from its start counter).",
+        "nl": "Gaat af wanneer de elektrische bijverwarming aanslaat voor verwarming of warm water, ook bij een beurt korter dan de ophaalronde van 5 minuten (gezien aan de startteller)."
+      },
+      "tokens": [
+        {
+          "name": "circuit",
+          "type": "string",
+          "title": {
+            "en": "Heating or hot water",
+            "nl": "Verwarming of warm water"
+          },
+          "example": {
+            "en": "Hot water",
+            "nl": "Warm water"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tank_top_below",
+      "title": {
+        "en": "The tank top dropped below…",
+        "nl": "De boiler bovenaan zakte onder…"
+      },
+      "titleFormatted": {
+        "en": "The tank top dropped below [[temperature]] °C",
+        "nl": "De boiler bovenaan zakte onder [[temperature]] °C"
+      },
+      "args": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Temperature",
+            "nl": "Temperatuur"
+          },
+          "placeholder": {
+            "en": "45",
+            "nl": "45"
+          },
+          "min": 0,
+          "max": 90,
+          "step": 0.5
+        }
+      ],
+      "tokens": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Tank top °C",
+            "nl": "Boiler boven °C"
+          },
+          "example": 44.5
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "mode_is",
+      "title": {
+        "en": "The mode !{{is|is not}}…",
+        "nl": "De modus !{{is|is niet}}…"
+      },
+      "titleFormatted": {
+        "en": "The mode !{{is|is not}} [[mode]]",
+        "nl": "De modus !{{is|is niet}} [[mode]]"
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "dropdown",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "values": [
+            {
+              "id": "heating",
+              "label": {
+                "en": "Heating",
+                "nl": "Verwarmen"
+              }
+            },
+            {
+              "id": "hot_water",
+              "label": {
+                "en": "Hot water",
+                "nl": "Warm water"
+              }
+            },
+            {
+              "id": "cooling",
+              "label": {
+                "en": "Cooling",
+                "nl": "Koelen"
+              }
+            },
+            {
+              "id": "standby",
+              "label": {
+                "en": "Standby",
+                "nl": "Stand-by"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compressor_running",
+      "title": {
+        "en": "The compressor !{{is|is not}} running",
+        "nl": "De compressor !{{draait|draait niet}}"
+      }
+    },
+    {
+      "id": "temperature_is",
+      "title": {
+        "en": "A temperature !{{is|is not}} below or above…",
+        "nl": "Een temperatuur !{{is|is niet}} lager of hoger dan…"
+      },
+      "titleFormatted": {
+        "en": "[[sensor]] !{{is|is not}} [[comparison]] [[temperature]] °C",
+        "nl": "[[sensor]] !{{is|is niet}} [[comparison]] [[temperature]] °C"
+      },
+      "args": [
+        {
+          "name": "sensor",
+          "type": "dropdown",
+          "title": {
+            "en": "Temperature",
+            "nl": "Temperatuur"
+          },
+          "values": [
+            {
+              "id": "room",
+              "label": {
+                "en": "Room temperature",
+                "nl": "Kamertemperatuur"
+              }
+            },
+            {
+              "id": "outdoor",
+              "label": {
+                "en": "Outdoor temperature",
+                "nl": "Buitentemperatuur"
+              }
+            },
+            {
+              "id": "tank_top",
+              "label": {
+                "en": "Tank top temperature",
+                "nl": "Temperatuur boiler boven"
+              }
+            },
+            {
+              "id": "tank_bottom",
+              "label": {
+                "en": "Tank bottom temperature",
+                "nl": "Temperatuur boiler onder"
+              }
+            },
+            {
+              "id": "source_in",
+              "label": {
+                "en": "Ground loop in temperature",
+                "nl": "Temperatuur bron in"
+              }
+            },
+            {
+              "id": "source_out",
+              "label": {
+                "en": "Ground loop out temperature",
+                "nl": "Temperatuur bron uit"
+              }
+            }
+          ]
+        },
+        {
+          "name": "comparison",
+          "type": "dropdown",
+          "title": {
+            "en": "Below or above",
+            "nl": "Lager of hoger"
+          },
+          "values": [
+            {
+              "id": "below",
+              "label": {
+                "en": "below",
+                "nl": "lager dan"
+              }
+            },
+            {
+              "id": "above",
+              "label": {
+                "en": "above",
+                "nl": "hoger dan"
+              }
+            }
+          ]
+        },
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Temperature",
+            "nl": "Temperatuur"
+          },
+          "placeholder": {
+            "en": "20",
+            "nl": "20"
+          },
+          "min": -50,
+          "max": 95,
+          "step": 0.5
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "refresh",
+      "title": {
+        "en": "Read the values now",
+        "nl": "Waarden nu ophalen"
+      },
+      "hint": {
+        "en": "Asks Itho's portal for the latest values right away. Itho's values are usually 5 to 10 minutes old.",
+        "nl": "Vraagt meteen de laatste waarden op bij het portaal van Itho. De waarden van Itho zijn meestal 5 à 10 minuten oud."
+      }
+    }
+  ]
+}

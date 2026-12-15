@@ -1,0 +1,8 @@
+{
+  "type": "string",
+  "title": { "en": "Last fault", "nl": "Laatste storing" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/fault.svg"
+}
