@@ -313,7 +313,7 @@ The app is read-only, and it uses the same portal API that the resident portal u
 
 [MIT](LICENSE) © 2026 gheylen
 
-The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: the pictures of the heat pump are Itho Daalderop's and show which device the app supports. The kitchen behind it in the app image is a [CC0 photo from rawpixel](https://www.rawpixel.com/image/5905580/photo-image-light-public-domain-shadow).
+The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: they are Itho Daalderop's and show which device the app supports.
 
 ## Nederlands
 

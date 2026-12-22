@@ -8,6 +8,10 @@
     "nl": "Ingediend bij de Homey App Store, niet uitgebracht."
   },
   "1.0.1": {
+    "en": "Test version only.",
+    "nl": "Alleen als testversie."
+  },
+  "1.0.2": {
     "en": "First release in the Homey App Store: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults of your heat pump, with Flow cards and three dashboard widgets.",
     "nl": "Eerste versie in de Homey App Store: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen van je warmtepomp, met Flow-kaarten en drie dashboardwidgets."
   }

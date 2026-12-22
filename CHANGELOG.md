@@ -2,9 +2,13 @@
 
 The same entries as `.homeychangelog.json`, which the Homey App Store shows.
 
-## 1.0.1
+## 1.0.2
 
 First release in the Homey App Store: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults of your heat pump, with Flow cards and three dashboard widgets.
+
+## 1.0.1
+
+Test version only.
 
 ## 1.0.0
 
