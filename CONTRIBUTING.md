@@ -9,7 +9,7 @@ npm ci
 npm run hooks   # the pre-commit gate below
 ```
 
-The Homey CLI (`homey`) is not a dependency of this repository. Install it as Homey's documentation describes, or let `npx homey` fetch it; without it, the gate still runs lint and tests and says that validation was skipped.
+The Homey CLI (`homey`) is not a dependency of this repository. Install it as Homey's documentation describes, or let `npx homey` fetch it. The gate needs it, and [gitleaks](https://github.com/gitleaks/gitleaks), and stops without them.
 
 ## Gates
 

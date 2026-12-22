@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting
+    url: https://github.com/gheylen/homey-itho-monitoring#troubleshooting
+    about: The messages you can see, and what to do about each.
+  - name: Report a security problem
+    url: https://github.com/gheylen/homey-itho-monitoring/security/advisories/new
+    about: Privately, not in a public issue.

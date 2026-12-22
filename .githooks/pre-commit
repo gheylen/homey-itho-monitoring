@@ -21,11 +21,13 @@ if [ -n "$homey_cli" ]; then
     exit 1
   fi
 else
-  echo "pre-commit: no homey CLI on PATH or through npx without installing: validation skipped, lint and tests ran" >&2
+  echo "pre-commit: the homey CLI is needed to validate the app: npm install --global homey" >&2
+  exit 1
 fi
 
 if command -v gitleaks >/dev/null 2>&1; then
   gitleaks git --staged --redact --no-banner
 else
-  echo "pre-commit: gitleaks not found, secret scan skipped; install it from https://github.com/gitleaks/gitleaks" >&2
+  echo "pre-commit: gitleaks is needed for the secret scan: https://github.com/gitleaks/gitleaks" >&2
+  exit 1
 fi
