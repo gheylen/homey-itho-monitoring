@@ -3,8 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  parseLatestMetrics, readMetrics, acceptCumulative, newestTimestamp,
+  FLAGS, parseLatestMetrics, readMetrics, acceptCumulative, newestTimestamp,
 } = require('../lib/metrics');
+const { METRICS } = require('../lib/contract');
 const { DEVICE_ID, fixture } = require('./helpers');
 
 const json = fixture('latestmetrics.json');
@@ -142,8 +143,10 @@ test('meter_power total: previous values fill in, a counter the model lacks is l
   assert.deepEqual(r.rejected, ['kWhDHW']);
   assert.equal(r.values.meter_power, 166);
   // a model without cooling: three counters, no previous needed
-  r = readMetrics(metricsOf({ kWhCH: 10, kWhDHW: 20, kWhStandby: 1 }));
-  assert.equal(r.values.meter_power, 31);
+  const threeCounters = metricsOf({ kWhCH: 10, kWhDHW: 20, kWhStandby: 1 });
+  r = readMetrics(threeCounters);
+  assert.equal(r.values.meter_power, undefined, 'perhaps only this once');
+  assert.equal(readMetrics(threeCounters, { missing: r.missing }).values.meter_power, 31);
   // garbage with no previous value: the total is not computed at all
   r = readMetrics(metricsOf({
     kWhCH: 10, kWhDHW: 'x', kWhCooling: 0, kWhStandby: 1,
@@ -157,4 +160,34 @@ test('meter_power total: previous values fill in, a counter the model lacks is l
 test('newest timestamp', () => {
   const m = parseLatestMetrics(json, DEVICE_ID);
   assert.equal(newestTimestamp(m), 1797245946596);
+});
+
+test('a flag this heat pump has reported before is missed when it is gone: no guess at the mode, compressor or heater', () => {
+  const names = Object.fromEntries([...Object.values(FLAGS), METRICS.flags.heaterCh, METRICS.flags.heaterDhw].map(({ name }) => [name, 0]));
+  const running = {
+    ...names, [FLAGS.dhw.name]: 1, [FLAGS.compressorDhw.name]: 1, [METRICS.flags.heaterDhw.name]: 1,
+  };
+  const first = readMetrics(metricsOf(running));
+  assert.deepEqual([first.values.itho_mode, first.values.itho_compressor, first.values.itho_backup_heater], ['hot_water', true, true]);
+  const { flagsSeen } = first;
+  const gap = readMetrics(metricsOf({
+    ...running, [FLAGS.dhw.name]: null, [FLAGS.compressorDhw.name]: null, [METRICS.flags.heaterDhw.name]: null,
+  }), { flagsSeen });
+  for (const id of ['itho_mode', 'itho_compressor', 'itho_backup_heater']) assert.ok(!(id in gap.values), id);
+  // a heat pump that never reported cooling is in standby without it
+  const { [FLAGS.fc.name]: none, ...withoutCooling } = names;
+  assert.equal(readMetrics(metricsOf(withoutCooling)).values.itho_mode, 'standby');
+  assert.equal(readMetrics(metricsOf(withoutCooling), { flagsSeen }).values.itho_mode, undefined);
+  assert.equal(readMetrics(metricsOf({ ...withoutCooling, [FLAGS.ch.name]: 1 }), { flagsSeen }).values.itho_mode, 'heating', 'heating comes first anyway');
+});
+
+test('backup heater hours wait for a counter that is missing now, and a stamp from the future is not the newest', () => {
+  const { heaterHours, heaterHoursDhw } = METRICS.values;
+  const heater = { heating: { hours: 100 }, hot_water: { hours: 50 } };
+  assert.equal(readMetrics(metricsOf({ [heaterHours.name]: 100, [heaterHoursDhw.name]: 50 }), { heater }).values.itho_backup_heater_hours, 150);
+  assert.equal(readMetrics(metricsOf({ [heaterHoursDhw.name]: 50 }), { heater }).values.itho_backup_heater_hours, undefined);
+  assert.equal(readMetrics(metricsOf({ [heaterHoursDhw.name]: 50 })).values.itho_backup_heater_hours, 50);
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const stamped = new Map([['a', { value: 1, timeStamp: now - 1000 }], ['b', { value: 1, timeStamp: now + 86400000 }]]);
+  assert.equal(newestTimestamp(stamped, now), now - 1000);
 });

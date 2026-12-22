@@ -1,11 +1,23 @@
 {
   "type": "number",
-  "title": { "en": "Hot water use", "nl": "Warmwaterverbruik" },
+  "title": {
+    "en": "Hot water use",
+    "nl": "Warmwaterverbruik",
+    "de": "Warmwasserverbrauch",
+    "fr": "Consommation d'eau chaude",
+    "es": "Consumo de agua caliente"
+  },
   "getable": true,
   "setable": false,
   "insights": true,
   "uiComponent": "sensor",
-  "units": { "en": "L/day", "nl": "L/dag" },
+  "units": {
+    "en": "L/day",
+    "nl": "L/dag",
+    "de": "L/Tag",
+    "fr": "L/jour",
+    "es": "L/día"
+  },
   "decimals": 0,
   "chartType": "column",
   "icon": "/assets/capabilities/water.svg"

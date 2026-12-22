@@ -15,20 +15,27 @@ class WpuDriver extends Homey.Driver {
     flow.getDeviceTriggerCard('temperature_changed')
       .registerRunListener(async (args, state) => args.sensor === state.sensor);
     flow.getConditionCard('mode_is')
-      .registerRunListener(async (args) => modeIs(args.device.getCapabilityValue('itho_mode'), args.mode));
+      .registerRunListener(async (args) => modeIs(this._known(args.device, 'itho_mode'), args.mode));
     flow.getConditionCard('compressor_running')
-      .registerRunListener(async (args) => args.device.getCapabilityValue('itho_compressor') === true);
+      .registerRunListener(async (args) => this._known(args.device, 'itho_compressor') === true);
     flow.getConditionCard('temperature_is')
       .registerRunListener(async (args) => compareTemperature(
-        args.device.getCapabilityValue(TEMPERATURE_SENSORS[args.sensor]), args.comparison, args.temperature,
+        this._known(args.device, TEMPERATURE_SENSORS[args.sensor]), args.comparison, args.temperature,
       ));
     flow.getActionCard('refresh')
       .registerRunListener(async (args) => args.device.refresh());
   }
 
+  /** A value for a condition: unknown is an error, or "is not" would answer yes. */
+  _known(device, capability) {
+    const value = device.getCapabilityValue(capability);
+    if (value === null || value === undefined) throw new Error(this.homey.__('errors.not_known'));
+    return value;
+  }
+
   /** The sentence the user sees for an error, plus Itho's own words where it gave any. */
   _message(err) {
-    return userMessage(err, (key) => this.homey.__(key));
+    return userMessage(err, (key) => this.homey.__(key), { pairing: true });
   }
 
   /**
@@ -38,7 +45,7 @@ class WpuDriver extends Homey.Driver {
   _loginMessage(err, why) {
     const known = err && Object.values(CODES).includes(err.code);
     if (known && (err.detail || !err.step)) return this._message(err);
-    const text = this.homey.__(known ? `errors.${err.code}` : 'errors.login_unknown');
+    const text = known ? this._message(err) : this.homey.__('errors.login_unknown');
     return why ? `${text} (${why})` : text;
   }
 

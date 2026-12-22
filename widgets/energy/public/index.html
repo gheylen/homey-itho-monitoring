@@ -7,6 +7,7 @@
       --itho-cooling: #1971C2;
       --itho-standby: #868E96;
     }
+    .homey-dark-mode { --itho-hot-water: #E64980; --itho-cooling: #4DABF7; }
     body { margin: 0; }
     .head { display: flex; justify-content: space-between; align-items: baseline; }
     .period { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
@@ -31,7 +32,9 @@
     .skel i:nth-child(2) { width: 70%; }
     .skel i:nth-child(3) { width: 45%; }
     @keyframes pulse { 50% { opacity: 0.4; } }
-    .stale > :not(.age) { opacity: 0.45; }
+    @media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+    .stale { --homey-text-color: var(--homey-text-color-light); color: var(--homey-text-color-light); }
+    .stale .bar, .stale .sw { opacity: 0.6; }
     .hidden { display: none; }
   </style>
 </head>
@@ -105,7 +108,7 @@
         if (!shown) return;
         // values of unknown age count as old
         $('main').classList.toggle('stale', typeof d.dataAt !== 'number' || Date.now() - d.dataAt > STALE_MS);
-        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' · ');
+        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' ');
       }
       function message(text) {
         $('skel').classList.add('hidden');
@@ -209,7 +212,7 @@
           sw.style.background = COLORS[i];
           var name = document.createTextNode(Homey.__('energy.' + k) + ' ');
           var share = document.createElement('b');
-          share.textContent = d.shares ? d.shares[i].toLocaleString(locale, { maximumFractionDigits: 0 }) + '%' : '–';
+          share.textContent = d.shares ? (d.shares[i] / 100).toLocaleString(locale, { style: 'percent' }) : '–';
           item.appendChild(sw);
           item.appendChild(name);
           item.appendChild(share);

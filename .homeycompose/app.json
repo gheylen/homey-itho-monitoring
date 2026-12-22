@@ -1,6 +1,6 @@
 {
   "id": "com.glennheylen.ithomonitoring",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "compatibility": ">=13.6.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -9,11 +9,17 @@
   ],
   "name": {
     "en": "Itho Daalderop WPU",
-    "nl": "Itho Daalderop WPU"
+    "nl": "Itho Daalderop WPU",
+    "de": "Itho Daalderop WPU",
+    "fr": "Itho Daalderop WPU",
+    "es": "Itho Daalderop WPU"
   },
   "description": {
     "en": "Follow your heat pump's temperatures, mode and energy use",
-    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp"
+    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp",
+    "de": "Behalte Temperaturen, Betriebsart und Verbrauch deiner Wärmepumpe im Blick",
+    "fr": "Suivez les températures, le mode et la consommation de votre pompe à chaleur",
+    "es": "Sigue las temperaturas, el modo y el consumo de tu bomba de calor"
   },
   "category": [
     "climate"
@@ -35,6 +41,30 @@
       "monitoring",
       "warm water",
       "boiler"
+    ],
+    "de": [
+      "itho",
+      "daalderop",
+      "wärmepumpe",
+      "wpu",
+      "monitoring",
+      "warmwasser"
+    ],
+    "fr": [
+      "itho",
+      "daalderop",
+      "pompe à chaleur",
+      "wpu",
+      "monitoring",
+      "eau chaude"
+    ],
+    "es": [
+      "itho",
+      "daalderop",
+      "bomba de calor",
+      "wpu",
+      "monitorización",
+      "agua caliente"
     ]
   },
   "permissions": [],

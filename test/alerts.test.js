@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { checkPressureLow } = require('../lib/alerts');
 const { readMetrics } = require('../lib/metrics');
 const {
   DEVICE_ID, harness, metricsJson,
@@ -62,12 +63,26 @@ test('the low-pressure trigger fires once per drop and re-arms only above the li
   assert.equal(h.logs.filter((l) => /^Water pressure .* bar is below the limit of 1 bar$/.test(l)).length, 2);
 });
 
+test('another limit starts afresh: lowered it warns again below it, raised it does not repeat what was told', () => {
+  const run = (steps) => {
+    let state = null;
+    return steps.filter(([pressure, limit]) => {
+      const check = checkPressureLow({ pressure, limit, state });
+      state = check.state;
+      return check.fire;
+    }).map(([pressure]) => pressure);
+  };
+  assert.deepEqual(run([[1.1, 1.5], [1.1, 1], [0.6, 1], [0.3, 1]]), [1.1, 0.6]);
+  assert.deepEqual(run([[0.9, 1], [0.9, 1.5], [1.4, 1.5], [1.5, 1.5], [1.4, 1.5]]), [0.9, 1.4]);
+  assert.deepEqual(checkPressureLow({ pressure: 0.9, limit: 1, state: { armed: false } }), { fire: false, state: { armed: false, limit: 1 } }, 'from version 1.0.2');
+});
+
 test('the re-arm state survives a restart', async () => {
   const h = harness();
   h.client.metrics = metricsJson({ P_Sens: 0.9 });
   await h.poll();
   assert.equal(cards(h, 'water_pressure_low').length, 1);
-  assert.deepEqual(h.store.get('pressureLow'), { armed: false });
+  assert.deepEqual(h.store.get('pressureLow'), { armed: false, limit: 1 });
   const restarted = harness({ from: h });
   restarted.client.metrics = metricsJson({ P_Sens: 0.8 });
   await restarted.poll();

@@ -25,7 +25,7 @@ The same gates run locally and in GitHub Actions:
 
 A published GitHub release `vX.Y.Z` uploads version X.Y.Z to the Homey App Store as a draft (`.github/workflows/publish.yml`), after the CI checks pass on that tag and only when the tag is on `main`. Athom still approves every version before it goes live.
 
-1. Set the version and the store changelog: `homey app version <patch|minor|major> --changelog.en "…" --changelog.nl "…"`. It updates `.homeycompose/app.json`, `app.json` and `.homeychangelog.json`.
+1. Set the version and the store changelog: `homey app version <patch|minor|major> --changelog.en "…" --changelog.nl "…" --changelog.de "…" --changelog.fr "…" --changelog.es "…"`. It updates `.homeycompose/app.json`, `app.json` and `.homeychangelog.json`.
 2. Set the same version in `package.json` and `package-lock.json`: `npm version <X.Y.Z> --no-git-tag-version`.
 3. Add the English entry to the top of `CHANGELOG.md`. `test/release.test.js` fails until all of these agree.
 4. Commit, push to `main` and wait for CI.
@@ -38,6 +38,7 @@ The upload logs in with the owner's personal access token from [tools.developer.
 
 - `lib/` holds the logic and never imports the Homey SDK. `app.js`, `api.js`, `drivers/` and `widgets/*/api.js` are thin wiring over it.
 - Every name Itho uses (hosts, paths, metric names, report categories) lives in `lib/contract.js`. [docs/when-itho-changes.md](docs/when-itho-changes.md) says how to follow a change at Itho.
+- Every text exists in English, Dutch, German, French and Spanish, in `locales/`, the manifests and the `README*.txt` store texts; `test/languages.test.js` checks that none is missing. German says "du", French "vous" and Spanish "tú", as Homey does.
 - The app only reads. A change that writes to Itho's portal or controls the heat pump will not be merged; `test/readonly.test.js` checks the source for it.
 - Known structure debt: `lib/wpu.js` (`WpuController`) carries most of a heat pump's behaviour. Splitting it into smaller parts is planned; until then, keep new logic in its own module and call it from there.
 

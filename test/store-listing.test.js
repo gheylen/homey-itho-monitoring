@@ -62,3 +62,8 @@ test('Flow card titles name no brand or device and use no parentheses', () => {
     }
   }
 });
+
+test('the app and the heat pump have different icons (guideline 1.5)', () => {
+  const icon = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  assert.notEqual(icon('assets/icon.svg'), icon('drivers/wpu/assets/icon.svg'));
+});

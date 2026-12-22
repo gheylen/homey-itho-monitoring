@@ -28,6 +28,7 @@ test('window [start, end): start included, end excluded; wraps past midnight; st
   assert.equal(inWindow(17, 17, 22), true);
   assert.equal(inWindow(21, 17, 22), true);
   assert.equal(inWindow(22, 17, 22), false);
+  assert.deepEqual([21, 22, 1, 2].map((hour) => inWindow(hour, 22, 2)), [false, true, true, false], 'past midnight');
   assert.equal(inWindow(16, 17, 22), false);
   assert.equal(inWindow(23, 22, 6), true);
   assert.equal(inWindow(3, 22, 6), true);

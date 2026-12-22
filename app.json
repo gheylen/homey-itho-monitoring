@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.glennheylen.ithomonitoring",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "compatibility": ">=13.6.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -10,11 +10,17 @@
   ],
   "name": {
     "en": "Itho Daalderop WPU",
-    "nl": "Itho Daalderop WPU"
+    "nl": "Itho Daalderop WPU",
+    "de": "Itho Daalderop WPU",
+    "fr": "Itho Daalderop WPU",
+    "es": "Itho Daalderop WPU"
   },
   "description": {
     "en": "Follow your heat pump's temperatures, mode and energy use",
-    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp"
+    "nl": "Volg de temperaturen, modus en het verbruik van je warmtepomp",
+    "de": "Behalte Temperaturen, Betriebsart und Verbrauch deiner Wärmepumpe im Blick",
+    "fr": "Suivez les températures, le mode et la consommation de votre pompe à chaleur",
+    "es": "Sigue las temperaturas, el modo y el consumo de tu bomba de calor"
   },
   "category": [
     "climate"
@@ -36,6 +42,30 @@
       "monitoring",
       "warm water",
       "boiler"
+    ],
+    "de": [
+      "itho",
+      "daalderop",
+      "wärmepumpe",
+      "wpu",
+      "monitoring",
+      "warmwasser"
+    ],
+    "fr": [
+      "itho",
+      "daalderop",
+      "pompe à chaleur",
+      "wpu",
+      "monitoring",
+      "eau chaude"
+    ],
+    "es": [
+      "itho",
+      "daalderop",
+      "bomba de calor",
+      "wpu",
+      "monitorización",
+      "agua caliente"
     ]
   },
   "permissions": [],
@@ -66,11 +96,17 @@
         "id": "data_problem",
         "title": {
           "en": "A data problem occurred",
-          "nl": "Er is een gegevensprobleem opgetreden"
+          "nl": "Er is een gegevensprobleem opgetreden",
+          "de": "Ein Datenproblem ist aufgetreten",
+          "fr": "Un problème de données est survenu",
+          "es": "Se ha producido un problema con los datos"
         },
         "hint": {
-          "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",
-          "nl": "Gaat één keer af voor elk probleem dat een uur duurt: Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld ze met Diagnose kopiëren op die pagina."
+          "en": "Starts once for each problem that has lasted an hour. Either no new values come in, often because the internet is down, or Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report the ones that stay with Copy diagnostics from that page.",
+          "nl": "Gaat één keer af voor elk probleem dat een uur duurt. Er komen geen nieuwe waarden binnen, vaak omdat het internet uitligt, of Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld wat blijft met Diagnose kopiëren op die pagina.",
+          "de": "Startet einmal für jedes Problem, das eine Stunde anhält. Entweder kommen keine neuen Werte an, oft weil das Internet ausgefallen ist, oder Itho liefert etwas, das diese App nicht erwartet, etwa einen Wert, der ausbleibt, eine geänderte Adresse oder eine geänderte Anmeldeseite. Nur der betroffene Teil fällt aus, der Rest funktioniert weiter. Die Statusseite der App zeigt die aktuellen Probleme; melde die, die bleiben, mit „Diagnose kopieren“ auf dieser Seite.",
+          "fr": "Se déclenche une fois pour chaque problème qui dure une heure. Soit aucune nouvelle valeur n'arrive, souvent parce qu'internet est coupé, soit Itho fournit quelque chose que cette app n'attend pas, par exemple une valeur qui n'arrive plus, une adresse déplacée ou une page de connexion modifiée. Seule la partie concernée s'arrête ; le reste continue de fonctionner. La page d'état de l'app affiche les problèmes en cours ; signalez ceux qui persistent avec « Copier le diagnostic » sur cette page.",
+          "es": "Se activa una vez por cada problema que dure ya una hora. O no llegan valores nuevos, a menudo porque no hay internet, o Itho entrega algo que esta app no espera, como un valor que ya no llega, una dirección que ha cambiado o una página de inicio de sesión modificada. Solo se detiene la parte afectada; el resto sigue funcionando. La página de estado de la app muestra los problemas actuales; comunica los que persistan con «Copiar diagnóstico» en esa página."
         },
         "tokens": [
           {
@@ -78,11 +114,17 @@
             "type": "string",
             "title": {
               "en": "What",
-              "nl": "Wat"
+              "nl": "Wat",
+              "de": "Was",
+              "fr": "Problème",
+              "es": "Qué"
             },
             "example": {
               "en": "Live values: metric T_BoilTop is missing",
-              "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt"
+              "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt",
+              "de": "Aktuelle Werte: Messwert T_BoilTop fehlt",
+              "fr": "Valeurs actuelles : la mesure T_BoilTop est absente",
+              "es": "Valores actuales: falta la medida T_BoilTop"
             }
           }
         ]
@@ -91,18 +133,27 @@
         "id": "login_expired",
         "title": {
           "en": "The login expired",
-          "nl": "De login is verlopen"
+          "nl": "De login is verlopen",
+          "de": "Die Anmeldung ist abgelaufen",
+          "fr": "La connexion a expiré",
+          "es": "La sesión ha caducado"
         },
         "hint": {
-          "en": "Fires once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
-          "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren."
+          "en": "Starts once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
+          "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren.",
+          "de": "Startet einmal, wenn sich die App nicht mehr selbst bei Itho anmelden kann, zum Beispiel nach einer Passwortänderung. Melde dich erneut an: Öffne die Wärmepumpe, Einstellungen, Reparieren.",
+          "fr": "Se déclenche une fois quand l'app ne peut plus se connecter elle-même à Itho, par exemple après un changement de mot de passe. Reconnectez-vous : ouvrez la pompe à chaleur, Paramètres, Réparer.",
+          "es": "Se activa una vez cuando la app ya no puede iniciar sesión en Itho por sí misma, por ejemplo tras un cambio de contraseña. Inicia sesión de nuevo: abre la bomba de calor, Ajustes, Reparar."
         }
       },
       {
         "id": "mode_changed",
         "title": {
           "en": "The mode changed",
-          "nl": "De modus veranderde"
+          "nl": "De modus veranderde",
+          "de": "Die Betriebsart hat sich geändert",
+          "fr": "Le mode a changé",
+          "es": "El modo ha cambiado"
         },
         "tokens": [
           {
@@ -110,11 +161,17 @@
             "type": "string",
             "title": {
               "en": "Mode",
-              "nl": "Modus"
+              "nl": "Modus",
+              "de": "Betriebsart",
+              "fr": "Mode",
+              "es": "Modo"
             },
             "example": {
               "en": "Hot water",
-              "nl": "Warm water"
+              "nl": "Warm water",
+              "de": "Warmwasser",
+              "fr": "Eau chaude",
+              "es": "Agua caliente"
             }
           }
         ],
@@ -130,7 +187,10 @@
         "id": "compressor_changed",
         "title": {
           "en": "The compressor started or stopped",
-          "nl": "De compressor startte of stopte"
+          "nl": "De compressor startte of stopte",
+          "de": "Der Kompressor wurde gestartet oder gestoppt",
+          "fr": "Le compresseur a démarré ou s'est arrêté",
+          "es": "El compresor se ha puesto en marcha o se ha parado"
         },
         "tokens": [
           {
@@ -138,7 +198,10 @@
             "type": "boolean",
             "title": {
               "en": "Running",
-              "nl": "Draait"
+              "nl": "Draait",
+              "de": "Läuft",
+              "fr": "En marche",
+              "es": "En marcha"
             },
             "example": true
           }
@@ -155,15 +218,24 @@
         "id": "temperature_changed",
         "title": {
           "en": "A temperature changed",
-          "nl": "Een temperatuur veranderde"
+          "nl": "Een temperatuur veranderde",
+          "de": "Eine Temperatur hat sich geändert",
+          "fr": "Une température a changé",
+          "es": "Una temperatura ha cambiado"
         },
         "titleFormatted": {
           "en": "[[sensor]] changed",
-          "nl": "[[sensor]] veranderde"
+          "nl": "[[sensor]] veranderde",
+          "de": "[[sensor]] hat sich geändert",
+          "fr": "[[sensor]] a changé",
+          "es": "[[sensor]] ha cambiado"
         },
         "hint": {
-          "en": "Fires on every new value of the chosen temperature.",
-          "nl": "Gaat af bij elke nieuwe waarde van de gekozen temperatuur."
+          "en": "Starts on every new value of the chosen temperature.",
+          "nl": "Gaat af bij elke nieuwe waarde van de gekozen temperatuur.",
+          "de": "Startet bei jedem neuen Wert der gewählten Temperatur.",
+          "fr": "Se déclenche à chaque nouvelle valeur de la température choisie.",
+          "es": "Se activa con cada valor nuevo de la temperatura elegida."
         },
         "args": [
           {
@@ -176,49 +248,70 @@
             "type": "dropdown",
             "title": {
               "en": "Temperature",
-              "nl": "Temperatuur"
+              "nl": "Temperatuur",
+              "de": "Temperatur",
+              "fr": "Température",
+              "es": "Temperatura"
             },
             "values": [
               {
                 "id": "room",
                 "label": {
                   "en": "Room temperature",
-                  "nl": "Kamertemperatuur"
+                  "nl": "Kamertemperatuur",
+                  "de": "Raumtemperatur",
+                  "fr": "Température ambiante",
+                  "es": "Temperatura ambiente"
                 }
               },
               {
                 "id": "outdoor",
                 "label": {
                   "en": "Outdoor temperature",
-                  "nl": "Buitentemperatuur"
+                  "nl": "Buitentemperatuur",
+                  "de": "Außentemperatur",
+                  "fr": "Température extérieure",
+                  "es": "Temperatura exterior"
                 }
               },
               {
                 "id": "tank_top",
                 "label": {
                   "en": "Tank top temperature",
-                  "nl": "Temperatuur boiler boven"
+                  "nl": "Temperatuur boiler boven",
+                  "de": "Temperatur Speicher oben",
+                  "fr": "Température en haut du ballon",
+                  "es": "Temperatura del depósito arriba"
                 }
               },
               {
                 "id": "tank_bottom",
                 "label": {
                   "en": "Tank bottom temperature",
-                  "nl": "Temperatuur boiler onder"
+                  "nl": "Temperatuur boiler onder",
+                  "de": "Temperatur Speicher unten",
+                  "fr": "Température en bas du ballon",
+                  "es": "Temperatura del depósito abajo"
                 }
               },
               {
                 "id": "source_in",
                 "label": {
                   "en": "Ground loop in temperature",
-                  "nl": "Temperatuur bron in"
+                  "nl": "Temperatuur bron in",
+                  "de": "Temperatur Sole Eintritt",
+                  "fr": "Température captage, entrée PAC",
+                  "es": "Temperatura de entrada de captación"
                 }
               },
               {
                 "id": "source_out",
                 "label": {
                   "en": "Ground loop out temperature",
-                  "nl": "Temperatuur bron uit"
+                  "nl": "Temperatuur bron uit",
+                  "de": "Temperatur Sole Austritt",
+                  "fr": "Température captage, sortie PAC",
+                  "es": "Temperatura de salida de captación"
                 }
               }
             ]
@@ -230,7 +323,10 @@
             "type": "number",
             "title": {
               "en": "Temperature °C",
-              "nl": "Temperatuur °C"
+              "nl": "Temperatuur °C",
+              "de": "Temperatur °C",
+              "fr": "Température °C",
+              "es": "Temperatura °C"
             },
             "example": 21.5
           }
@@ -240,11 +336,17 @@
         "id": "fault_logged",
         "title": {
           "en": "A fault was logged",
-          "nl": "Er is een storing gelogd"
+          "nl": "Er is een storing gelogd",
+          "de": "Eine Störung wurde protokolliert",
+          "fr": "Un défaut a été enregistré",
+          "es": "Se ha registrado una avería"
         },
         "hint": {
-          "en": "Fires for a fault code that was not logged during the quiet period before it (14 days). Itho logs faults per day; the check runs every hour.",
-          "nl": "Gaat af voor een storingscode die in de rustperiode ervoor niet gelogd werd (14 dagen). Itho logt storingen per dag; de controle loopt elk uur."
+          "en": "Starts for a fault code that was not logged during the quiet period before it (14 days). Itho logs faults per day; the check runs every hour.",
+          "nl": "Gaat af voor een storingscode die in de rustperiode ervoor niet gelogd werd (14 dagen). Itho logt storingen per dag; de controle loopt elk uur.",
+          "de": "Startet bei einem Störungscode, der in der Ruhezeit davor (14 Tage) nicht protokolliert wurde. Itho protokolliert Störungen pro Tag; die Prüfung läuft stündlich.",
+          "fr": "Se déclenche pour un code de défaut qui n'a pas été enregistré pendant la période de silence précédente (14 jours). Itho enregistre les défauts par jour ; la vérification a lieu toutes les heures.",
+          "es": "Se activa con un código de avería que no se ha registrado durante el periodo de silencio anterior (14 días). Itho registra las averías por día; la comprobación se hace cada hora."
         },
         "tokens": [
           {
@@ -252,7 +354,10 @@
             "type": "number",
             "title": {
               "en": "Code",
-              "nl": "Code"
+              "nl": "Code",
+              "de": "Code",
+              "fr": "Code",
+              "es": "Código"
             },
             "example": 36
           },
@@ -261,11 +366,17 @@
             "type": "string",
             "title": {
               "en": "Description",
-              "nl": "Omschrijving"
+              "nl": "Omschrijving",
+              "de": "Beschreibung",
+              "fr": "Description",
+              "es": "Descripción"
             },
             "example": {
               "en": "36 - OpenTherm communicatie fout",
-              "nl": "36 - OpenTherm communicatie fout"
+              "nl": "36 - OpenTherm communicatie fout",
+              "de": "36 - OpenTherm communicatie fout",
+              "fr": "36 - OpenTherm communicatie fout",
+              "es": "36 - OpenTherm communicatie fout"
             }
           },
           {
@@ -273,11 +384,17 @@
             "type": "string",
             "title": {
               "en": "Date",
-              "nl": "Datum"
+              "nl": "Datum",
+              "de": "Datum",
+              "fr": "Date",
+              "es": "Fecha"
             },
             "example": {
               "en": "31 Jan 2026",
-              "nl": "31 jan 2026"
+              "nl": "31 jan 2026",
+              "de": "31. Jan. 2026",
+              "fr": "31 janv. 2026",
+              "es": "31 ene 2026"
             }
           }
         ],
@@ -292,12 +409,18 @@
       {
         "id": "hot_water_low",
         "title": {
-          "en": "Hot water is low",
-          "nl": "Het warme water is te koud"
+          "en": "The hot water is too cold",
+          "nl": "Het warme water is te koud",
+          "de": "Das Warmwasser ist zu kalt",
+          "fr": "La température de l'eau chaude est trop basse",
+          "es": "El agua caliente está demasiado fría"
         },
         "hint": {
-          "en": "Fires at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",
-          "nl": "Gaat hoogstens één keer per dag af, wanneer de boiler bovenaan onder de drempel zit binnen het tijdvenster. Beide zijn instellingen van de warmtepomp."
+          "en": "Starts at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",
+          "nl": "Gaat hoogstens één keer per dag af, wanneer de boiler bovenaan onder de drempel zit binnen het tijdvenster. Beide zijn instellingen van de warmtepomp.",
+          "de": "Startet höchstens einmal am Tag, wenn die Temperatur oben im Speicher innerhalb des Zeitfensters unter dem Schwellenwert liegt. Beides sind Einstellungen der Wärmepumpe.",
+          "fr": "Se déclenche au plus une fois par jour, quand le haut du ballon est sous le seuil pendant la plage horaire. Les deux sont des paramètres de la pompe à chaleur.",
+          "es": "Se activa como máximo una vez al día, cuando la parte superior del depósito está por debajo del umbral dentro de la franja horaria. Ambos son ajustes de la bomba de calor."
         },
         "tokens": [
           {
@@ -305,7 +428,10 @@
             "type": "number",
             "title": {
               "en": "Tank top °C",
-              "nl": "Boiler boven °C"
+              "nl": "Boiler boven °C",
+              "de": "Speicher oben °C",
+              "fr": "Haut du ballon °C",
+              "es": "Depósito arriba °C"
             },
             "example": 38.5
           }
@@ -322,11 +448,17 @@
         "id": "water_pressure_low",
         "title": {
           "en": "The water pressure dropped below the limit",
-          "nl": "De waterdruk zakte onder de grens"
+          "nl": "De waterdruk zakte onder de grens",
+          "de": "Der Wasserdruck ist unter den Grenzwert gefallen",
+          "fr": "La pression de l'eau est passée sous la limite",
+          "es": "La presión del agua ha bajado del límite"
         },
         "hint": {
-          "en": "Fires once when the heating water pressure falls below the limit in the heat pump's settings (default 1.0 bar). It fires again only after the pressure rose above the limit plus 0.2 bar.",
-          "nl": "Gaat één keer af wanneer de waterdruk van de verwarming onder de grens in de instellingen van de warmtepomp zakt (standaard 1,0 bar). Pas als de druk weer boven de grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+          "en": "Starts once when the heating water pressure falls below the limit in the heat pump's settings (default 1.0 bar). It starts again only after the pressure rose above the limit plus 0.2 bar.",
+          "nl": "Gaat één keer af wanneer de waterdruk van de verwarming onder de grens in de instellingen van de warmtepomp zakt (standaard 1,0 bar). Pas als de druk weer boven de grens plus 0,2 bar kwam, kan hij opnieuw afgaan.",
+          "de": "Startet einmal, wenn der Wasserdruck der Heizung unter den Grenzwert in den Einstellungen der Wärmepumpe fällt (standardmäßig 1,0 bar). Startet erst wieder, nachdem der Druck über den Grenzwert plus 0,2 bar gestiegen ist.",
+          "fr": "Se déclenche une fois quand la pression de l'eau de chauffage passe sous la limite définie dans les paramètres de la pompe à chaleur (1,0 bar par défaut). Ne se déclenche à nouveau qu'après une remontée de la pression au-dessus de la limite plus 0,2 bar.",
+          "es": "Se activa una vez cuando la presión del agua de la calefacción baja del límite indicado en los ajustes de la bomba de calor (1,0 bar por defecto). Solo vuelve a activarse cuando la presión ha superado el límite más 0,2 bar."
         },
         "tokens": [
           {
@@ -334,7 +466,10 @@
             "type": "number",
             "title": {
               "en": "Pressure bar",
-              "nl": "Druk bar"
+              "nl": "Druk bar",
+              "de": "Druck bar",
+              "fr": "Pression bar",
+              "es": "Presión bar"
             },
             "example": 0.9
           }
@@ -351,11 +486,17 @@
         "id": "backup_heater_started",
         "title": {
           "en": "The backup heater started",
-          "nl": "De elektrische bijverwarming startte"
+          "nl": "De elektrische bijverwarming startte",
+          "de": "Der Heizstab wurde eingeschaltet",
+          "fr": "L'appoint électrique a démarré",
+          "es": "La resistencia de apoyo se ha encendido"
         },
         "hint": {
-          "en": "Fires when the electric backup heater switches on for heating or hot water, also for a run shorter than the 5-minute poll (seen from its start counter).",
-          "nl": "Gaat af wanneer de elektrische bijverwarming aanslaat voor verwarming of warm water, ook bij een beurt korter dan de ophaalronde van 5 minuten (gezien aan de startteller)."
+          "en": "Starts when the electric backup heater switches on for heating or hot water, also for a run shorter than the 5-minute poll (seen from its start counter).",
+          "nl": "Gaat af wanneer de elektrische bijverwarming aanslaat voor verwarming of warm water, ook bij een beurt korter dan de ophaalronde van 5 minuten (gezien aan de startteller).",
+          "de": "Startet, wenn sich der elektrische Heizstab für Heizung oder Warmwasser einschaltet, auch bei einem Lauf, der kürzer ist als der Abfragetakt von 5 Minuten (erkannt am Startzähler).",
+          "fr": "Se déclenche quand l'appoint électrique s'enclenche pour le chauffage ou l'eau chaude, même pour une marche plus courte que l'intervalle de lecture de 5 minutes (d'après son compteur de démarrages).",
+          "es": "Se activa cuando la resistencia eléctrica de apoyo se enciende para la calefacción o el agua caliente, también si funciona menos que el intervalo de lectura de 5 minutos (según su contador de arranques)."
         },
         "tokens": [
           {
@@ -363,11 +504,17 @@
             "type": "string",
             "title": {
               "en": "Heating or hot water",
-              "nl": "Verwarming of warm water"
+              "nl": "Verwarming of warm water",
+              "de": "Heizung oder Warmwasser",
+              "fr": "Chauffage ou eau chaude",
+              "es": "Calefacción o agua caliente"
             },
             "example": {
               "en": "Hot water",
-              "nl": "Warm water"
+              "nl": "Warm water",
+              "de": "Warmwasser",
+              "fr": "Eau chaude",
+              "es": "Agua caliente"
             }
           }
         ],
@@ -383,11 +530,17 @@
         "id": "tank_top_below",
         "title": {
           "en": "The tank top dropped below…",
-          "nl": "De boiler bovenaan zakte onder…"
+          "nl": "De boiler bovenaan zakte onder…",
+          "de": "Die Temperatur oben im Speicher ist unter … gefallen",
+          "fr": "Le haut du ballon est passé sous…",
+          "es": "La parte superior del depósito ha bajado de…"
         },
         "titleFormatted": {
           "en": "The tank top dropped below [[temperature]] °C",
-          "nl": "De boiler bovenaan zakte onder [[temperature]] °C"
+          "nl": "De boiler bovenaan zakte onder [[temperature]] °C",
+          "de": "Die Temperatur oben im Speicher ist unter [[temperature]] °C gefallen",
+          "fr": "Le haut du ballon est passé sous [[temperature]] °C",
+          "es": "La parte superior del depósito ha bajado de [[temperature]] °C"
         },
         "args": [
           {
@@ -400,11 +553,17 @@
             "type": "number",
             "title": {
               "en": "Temperature",
-              "nl": "Temperatuur"
+              "nl": "Temperatuur",
+              "de": "Temperatur",
+              "fr": "Température",
+              "es": "Temperatura"
             },
             "placeholder": {
               "en": "45",
-              "nl": "45"
+              "nl": "45",
+              "de": "45",
+              "fr": "45",
+              "es": "45"
             },
             "min": 0,
             "max": 90,
@@ -417,7 +576,10 @@
             "type": "number",
             "title": {
               "en": "Tank top °C",
-              "nl": "Boiler boven °C"
+              "nl": "Boiler boven °C",
+              "de": "Speicher oben °C",
+              "fr": "Haut du ballon °C",
+              "es": "Depósito arriba °C"
             },
             "example": 44.5
           }
@@ -429,11 +591,17 @@
         "id": "mode_is",
         "title": {
           "en": "The mode !{{is|is not}}…",
-          "nl": "De modus !{{is|is niet}}…"
+          "nl": "De modus !{{is|is niet}}…",
+          "de": "Die Betriebsart !{{ist|ist nicht}} …",
+          "fr": "Le mode !{{est|n'est pas}}…",
+          "es": "El modo !{{es|no es}}…"
         },
         "titleFormatted": {
           "en": "The mode !{{is|is not}} [[mode]]",
-          "nl": "De modus !{{is|is niet}} [[mode]]"
+          "nl": "De modus !{{is|is niet}} [[mode]]",
+          "de": "Die Betriebsart !{{ist|ist nicht}} [[mode]]",
+          "fr": "Le mode !{{est|n'est pas}} [[mode]]",
+          "es": "El modo !{{es|no es}} [[mode]]"
         },
         "args": [
           {
@@ -446,35 +614,50 @@
             "type": "dropdown",
             "title": {
               "en": "Mode",
-              "nl": "Modus"
+              "nl": "Modus",
+              "de": "Betriebsart",
+              "fr": "Mode",
+              "es": "Modo"
             },
             "values": [
               {
                 "id": "heating",
                 "label": {
                   "en": "Heating",
-                  "nl": "Verwarmen"
+                  "nl": "Verwarmen",
+                  "de": "Heizen",
+                  "fr": "Chauffage",
+                  "es": "Calefacción"
                 }
               },
               {
                 "id": "hot_water",
                 "label": {
                   "en": "Hot water",
-                  "nl": "Warm water"
+                  "nl": "Warm water",
+                  "de": "Warmwasser",
+                  "fr": "Eau chaude",
+                  "es": "Agua caliente"
                 }
               },
               {
                 "id": "cooling",
                 "label": {
                   "en": "Cooling",
-                  "nl": "Koelen"
+                  "nl": "Koelen",
+                  "de": "Kühlen",
+                  "fr": "Refroidissement",
+                  "es": "Refrigeración"
                 }
               },
               {
                 "id": "standby",
                 "label": {
                   "en": "Standby",
-                  "nl": "Stand-by"
+                  "nl": "Stand-by",
+                  "de": "Stand-by",
+                  "fr": "Veille",
+                  "es": "En espera"
                 }
               }
             ]
@@ -485,7 +668,10 @@
         "id": "compressor_running",
         "title": {
           "en": "The compressor !{{is|is not}} running",
-          "nl": "De compressor !{{draait|draait niet}}"
+          "nl": "De compressor !{{draait|draait niet}}",
+          "de": "Der Kompressor !{{läuft|läuft nicht}}",
+          "fr": "Le compresseur !{{est|n'est pas}} en marche",
+          "es": "El compresor !{{está|no está}} en marcha"
         },
         "args": [
           {
@@ -499,11 +685,17 @@
         "id": "temperature_is",
         "title": {
           "en": "A temperature !{{is|is not}} below or above…",
-          "nl": "Een temperatuur !{{is|is niet}} lager of hoger dan…"
+          "nl": "Een temperatuur !{{is|is niet}} lager of hoger dan…",
+          "de": "Eine Temperatur !{{ist|ist nicht}} niedriger oder höher als …",
+          "fr": "Une température !{{est|n'est pas}} inférieure ou supérieure à…",
+          "es": "Una temperatura !{{es|no es}} inferior o superior a…"
         },
         "titleFormatted": {
           "en": "[[sensor]] !{{is|is not}} [[comparison]] [[temperature]] °C",
-          "nl": "[[sensor]] !{{is|is niet}} [[comparison]] [[temperature]] °C"
+          "nl": "[[sensor]] !{{is|is niet}} [[comparison]] [[temperature]] °C",
+          "de": "[[sensor]] !{{ist|ist nicht}} [[comparison]] [[temperature]] °C",
+          "fr": "[[sensor]] !{{est|n'est pas}} [[comparison]] [[temperature]] °C",
+          "es": "[[sensor]] !{{es|no es}} [[comparison]] [[temperature]] °C"
         },
         "args": [
           {
@@ -516,49 +708,70 @@
             "type": "dropdown",
             "title": {
               "en": "Temperature",
-              "nl": "Temperatuur"
+              "nl": "Temperatuur",
+              "de": "Temperatur",
+              "fr": "Température",
+              "es": "Temperatura"
             },
             "values": [
               {
                 "id": "room",
                 "label": {
                   "en": "Room temperature",
-                  "nl": "Kamertemperatuur"
+                  "nl": "Kamertemperatuur",
+                  "de": "Raumtemperatur",
+                  "fr": "Température ambiante",
+                  "es": "Temperatura ambiente"
                 }
               },
               {
                 "id": "outdoor",
                 "label": {
                   "en": "Outdoor temperature",
-                  "nl": "Buitentemperatuur"
+                  "nl": "Buitentemperatuur",
+                  "de": "Außentemperatur",
+                  "fr": "Température extérieure",
+                  "es": "Temperatura exterior"
                 }
               },
               {
                 "id": "tank_top",
                 "label": {
                   "en": "Tank top temperature",
-                  "nl": "Temperatuur boiler boven"
+                  "nl": "Temperatuur boiler boven",
+                  "de": "Temperatur Speicher oben",
+                  "fr": "Température en haut du ballon",
+                  "es": "Temperatura del depósito arriba"
                 }
               },
               {
                 "id": "tank_bottom",
                 "label": {
                   "en": "Tank bottom temperature",
-                  "nl": "Temperatuur boiler onder"
+                  "nl": "Temperatuur boiler onder",
+                  "de": "Temperatur Speicher unten",
+                  "fr": "Température en bas du ballon",
+                  "es": "Temperatura del depósito abajo"
                 }
               },
               {
                 "id": "source_in",
                 "label": {
                   "en": "Ground loop in temperature",
-                  "nl": "Temperatuur bron in"
+                  "nl": "Temperatuur bron in",
+                  "de": "Temperatur Sole Eintritt",
+                  "fr": "Température captage, entrée PAC",
+                  "es": "Temperatura de entrada de captación"
                 }
               },
               {
                 "id": "source_out",
                 "label": {
                   "en": "Ground loop out temperature",
-                  "nl": "Temperatuur bron uit"
+                  "nl": "Temperatuur bron uit",
+                  "de": "Temperatur Sole Austritt",
+                  "fr": "Température captage, sortie PAC",
+                  "es": "Temperatura de salida de captación"
                 }
               }
             ]
@@ -568,21 +781,30 @@
             "type": "dropdown",
             "title": {
               "en": "Below or above",
-              "nl": "Lager of hoger"
+              "nl": "Lager of hoger",
+              "de": "Niedriger oder höher",
+              "fr": "Inférieure ou supérieure",
+              "es": "Inferior o superior"
             },
             "values": [
               {
                 "id": "below",
                 "label": {
                   "en": "below",
-                  "nl": "lager dan"
+                  "nl": "lager dan",
+                  "de": "niedriger als",
+                  "fr": "inférieure à",
+                  "es": "inferior a"
                 }
               },
               {
                 "id": "above",
                 "label": {
                   "en": "above",
-                  "nl": "hoger dan"
+                  "nl": "hoger dan",
+                  "de": "höher als",
+                  "fr": "supérieure à",
+                  "es": "superior a"
                 }
               }
             ]
@@ -592,11 +814,17 @@
             "type": "number",
             "title": {
               "en": "Temperature",
-              "nl": "Temperatuur"
+              "nl": "Temperatuur",
+              "de": "Temperatur",
+              "fr": "Température",
+              "es": "Temperatura"
             },
             "placeholder": {
               "en": "20",
-              "nl": "20"
+              "nl": "20",
+              "de": "20",
+              "fr": "20",
+              "es": "20"
             },
             "min": -50,
             "max": 95,
@@ -610,11 +838,17 @@
         "id": "refresh",
         "title": {
           "en": "Read the values now",
-          "nl": "Waarden nu ophalen"
+          "nl": "Waarden nu ophalen",
+          "de": "Werte jetzt abrufen",
+          "fr": "Lire les valeurs maintenant",
+          "es": "Leer los valores ahora"
         },
         "hint": {
           "en": "Asks Itho's portal for the latest values right away. Itho's values are usually 5 to 10 minutes old.",
-          "nl": "Vraagt meteen de laatste waarden op bij het portaal van Itho. De waarden van Itho zijn meestal 5 à 10 minuten oud."
+          "nl": "Vraagt meteen de laatste waarden op bij het portaal van Itho. De waarden van Itho zijn meestal 5 à 10 minuten oud.",
+          "de": "Fragt sofort die neuesten Werte beim Itho-Portal ab. Die Werte von Itho sind meist 5 bis 10 Minuten alt.",
+          "fr": "Demande immédiatement les dernières valeurs au portail d'Itho. Les valeurs d'Itho datent généralement de 5 à 10 minutes.",
+          "es": "Pide enseguida los últimos valores al portal de Itho. Los valores de Itho suelen tener entre 5 y 10 minutos de antigüedad."
         },
         "args": [
           {
@@ -630,7 +864,10 @@
     {
       "name": {
         "en": "Heat pump (WPU)",
-        "nl": "Warmtepomp (WPU)"
+        "nl": "Warmtepomp (WPU)",
+        "de": "Wärmepumpe (WPU)",
+        "fr": "Pompe à chaleur (WPU)",
+        "es": "Bomba de calor (WPU)"
       },
       "class": "heatpump",
       "platforms": [
@@ -666,78 +903,114 @@
         "measure_temperature.room": {
           "title": {
             "en": "Room temperature",
-            "nl": "Kamertemperatuur"
+            "nl": "Kamertemperatuur",
+            "de": "Raumtemperatur",
+            "fr": "Température ambiante",
+            "es": "Temperatura ambiente"
           }
         },
         "measure_temperature.outdoor": {
           "title": {
             "en": "Outdoor temperature",
-            "nl": "Buitentemperatuur"
+            "nl": "Buitentemperatuur",
+            "de": "Außentemperatur",
+            "fr": "Température extérieure",
+            "es": "Temperatura exterior"
           }
         },
         "measure_temperature.tank_top": {
           "title": {
             "en": "Tank top",
-            "nl": "Boiler boven"
+            "nl": "Boiler boven",
+            "de": "Speicher oben",
+            "fr": "Haut du ballon",
+            "es": "Depósito arriba"
           }
         },
         "measure_temperature.tank_bottom": {
           "title": {
             "en": "Tank bottom",
-            "nl": "Boiler onder"
+            "nl": "Boiler onder",
+            "de": "Speicher unten",
+            "fr": "Bas du ballon",
+            "es": "Depósito abajo"
           }
         },
         "measure_temperature.source_in": {
           "title": {
             "en": "Ground loop in",
-            "nl": "Bron in"
+            "nl": "Bron in",
+            "de": "Sole Eintritt",
+            "fr": "Captage, entrée PAC",
+            "es": "Entrada de captación"
           }
         },
         "measure_temperature.source_out": {
           "title": {
             "en": "Ground loop out",
-            "nl": "Bron uit"
+            "nl": "Bron uit",
+            "de": "Sole Austritt",
+            "fr": "Captage, sortie PAC",
+            "es": "Salida de captación"
           }
         },
         "meter_power": {
           "title": {
             "en": "Energy total",
-            "nl": "Energie totaal"
+            "nl": "Energie totaal",
+            "de": "Energie gesamt",
+            "fr": "Énergie totale",
+            "es": "Energía total"
           },
           "decimals": 0
         },
         "meter_power.heating": {
           "title": {
             "en": "Energy heating",
-            "nl": "Energie verwarming"
+            "nl": "Energie verwarming",
+            "de": "Energie Heizen",
+            "fr": "Énergie chauffage",
+            "es": "Energía calefacción"
           },
           "decimals": 0
         },
         "meter_power.hot_water": {
           "title": {
             "en": "Energy hot water",
-            "nl": "Energie warm water"
+            "nl": "Energie warm water",
+            "de": "Energie Warmwasser",
+            "fr": "Énergie eau chaude",
+            "es": "Energía agua caliente"
           },
           "decimals": 0
         },
         "meter_power.cooling": {
           "title": {
             "en": "Energy cooling",
-            "nl": "Energie koeling"
+            "nl": "Energie koeling",
+            "de": "Energie Kühlen",
+            "fr": "Énergie refroidissement",
+            "es": "Energía refrigeración"
           },
           "decimals": 0
         },
         "meter_power.standby": {
           "title": {
             "en": "Energy standby",
-            "nl": "Energie stand-by"
+            "nl": "Energie stand-by",
+            "de": "Energie Stand-by",
+            "fr": "Énergie veille",
+            "es": "Energía en espera"
           },
           "decimals": 0
         },
         "alarm_generic": {
           "title": {
             "en": "Heat pump fault",
-            "nl": "Storing warmtepomp"
+            "nl": "Storing warmtepomp",
+            "de": "Störung der Wärmepumpe",
+            "fr": "Défaut de la pompe à chaleur",
+            "es": "Avería de la bomba de calor"
           }
         }
       },
@@ -757,23 +1030,38 @@
             "logo": "logo.png",
             "title": {
               "en": "Log in with your Itho Daalderop account",
-              "nl": "Log in met je Itho Daalderop-account"
+              "nl": "Log in met je Itho Daalderop-account",
+              "de": "Melde dich mit deinem Itho-Daalderop-Konto an",
+              "fr": "Connectez-vous avec votre compte Itho Daalderop",
+              "es": "Inicia sesión con tu cuenta de Itho Daalderop"
             },
             "usernameLabel": {
               "en": "E-mail address",
-              "nl": "E-mailadres"
+              "nl": "E-mailadres",
+              "de": "E-Mail-Adresse",
+              "fr": "Adresse e-mail",
+              "es": "Correo electrónico"
             },
             "usernamePlaceholder": {
               "en": "name@example.com",
-              "nl": "naam@example.com"
+              "nl": "naam@example.com",
+              "de": "name@example.com",
+              "fr": "nom@example.com",
+              "es": "nombre@example.com"
             },
             "passwordLabel": {
               "en": "Password",
-              "nl": "Wachtwoord"
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "es": "Contraseña"
             },
             "passwordPlaceholder": {
               "en": "Password",
-              "nl": "Wachtwoord"
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "es": "Contraseña"
             }
           }
         },
@@ -798,23 +1086,38 @@
             "logo": "logo.png",
             "title": {
               "en": "Log in with your Itho Daalderop account",
-              "nl": "Log in met je Itho Daalderop-account"
+              "nl": "Log in met je Itho Daalderop-account",
+              "de": "Melde dich mit deinem Itho-Daalderop-Konto an",
+              "fr": "Connectez-vous avec votre compte Itho Daalderop",
+              "es": "Inicia sesión con tu cuenta de Itho Daalderop"
             },
             "usernameLabel": {
               "en": "E-mail address",
-              "nl": "E-mailadres"
+              "nl": "E-mailadres",
+              "de": "E-Mail-Adresse",
+              "fr": "Adresse e-mail",
+              "es": "Correo electrónico"
             },
             "usernamePlaceholder": {
               "en": "name@example.com",
-              "nl": "naam@example.com"
+              "nl": "naam@example.com",
+              "de": "name@example.com",
+              "fr": "nom@example.com",
+              "es": "nombre@example.com"
             },
             "passwordLabel": {
               "en": "Password",
-              "nl": "Wachtwoord"
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "es": "Contraseña"
             },
             "passwordPlaceholder": {
               "en": "Password",
-              "nl": "Wachtwoord"
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "es": "Contraseña"
             }
           }
         }
@@ -825,7 +1128,10 @@
           "type": "group",
           "label": {
             "en": "Heat pump",
-            "nl": "Warmtepomp"
+            "nl": "Warmtepomp",
+            "de": "Wärmepumpe",
+            "fr": "Pompe à chaleur",
+            "es": "Bomba de calor"
           },
           "children": [
             {
@@ -833,12 +1139,18 @@
               "type": "label",
               "label": {
                 "en": "Model",
-                "nl": "Model"
+                "nl": "Model",
+                "de": "Modell",
+                "fr": "Modèle",
+                "es": "Modelo"
               },
               "value": "",
               "hint": {
                 "en": "As Itho's portal names it.",
-                "nl": "Zoals het portaal van Itho het noemt."
+                "nl": "Zoals het portaal van Itho het noemt.",
+                "de": "So, wie das Itho-Portal es nennt.",
+                "fr": "Tel que le portail d'Itho le nomme.",
+                "es": "Tal como lo llama el portal de Itho."
               }
             },
             {
@@ -846,7 +1158,10 @@
               "type": "label",
               "label": {
                 "en": "Type",
-                "nl": "Type"
+                "nl": "Type",
+                "de": "Typ",
+                "fr": "Type",
+                "es": "Tipo"
               },
               "value": ""
             },
@@ -855,12 +1170,18 @@
               "type": "label",
               "label": {
                 "en": "Serial number",
-                "nl": "Serienummer"
+                "nl": "Serienummer",
+                "de": "Seriennummer",
+                "fr": "Numéro de série",
+                "es": "Número de serie"
               },
               "value": "",
               "hint": {
                 "en": "For a service call. It stays in these settings: the app never puts it in a log or in the diagnostics.",
-                "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose."
+                "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose.",
+                "de": "Für einen Serviceauftrag. Sie bleibt in diesen Einstellungen: Die App schreibt sie nie in ein Protokoll oder in die Diagnose.",
+                "fr": "Pour une demande de dépannage. Il reste dans ces paramètres : l'app ne le met jamais dans un journal ni dans le diagnostic.",
+                "es": "Para cuando llames al servicio técnico. Se queda en estos ajustes: la app nunca lo pone en un registro ni en el diagnóstico."
               }
             },
             {
@@ -868,12 +1189,18 @@
               "type": "label",
               "label": {
                 "en": "Monitored since",
-                "nl": "Gegevens sinds"
+                "nl": "Gegevens sinds",
+                "de": "Daten seit",
+                "fr": "Données depuis",
+                "es": "Datos desde"
               },
               "value": "",
               "hint": {
                 "en": "The first day of Itho's history for this heat pump.",
-                "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp."
+                "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp.",
+                "de": "Der erste Tag im Verlauf von Itho für diese Wärmepumpe.",
+                "fr": "Le premier jour de l'historique d'Itho pour cette pompe à chaleur.",
+                "es": "El primer día del historial de Itho para esta bomba de calor."
               }
             },
             {
@@ -881,12 +1208,18 @@
               "type": "label",
               "label": {
                 "en": "Latest values from Itho",
-                "nl": "Laatste waarden van Itho"
+                "nl": "Laatste waarden van Itho",
+                "de": "Neueste Werte von Itho",
+                "fr": "Dernières valeurs d'Itho",
+                "es": "Últimos valores de Itho"
               },
               "value": "",
               "hint": {
                 "en": "Itho's time of the newest values, updated at most once an hour. The status page shows how old they are now.",
-                "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn."
+                "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn.",
+                "de": "Der Zeitpunkt der neuesten Werte laut Itho, höchstens einmal pro Stunde aktualisiert. Die Statusseite zeigt, wie alt sie jetzt sind.",
+                "fr": "L'heure des valeurs les plus récentes selon Itho, mise à jour au plus une fois par heure. La page d'état indique leur âge actuel.",
+                "es": "La hora de los valores más recientes según Itho, actualizada como máximo una vez por hora. La página de estado muestra su antigüedad actual."
               }
             },
             {
@@ -894,12 +1227,18 @@
               "type": "label",
               "label": {
                 "en": "Energy history",
-                "nl": "Energiegeschiedenis"
+                "nl": "Energiegeschiedenis",
+                "de": "Energieverlauf",
+                "fr": "Historique d'énergie",
+                "es": "Historial de energía"
               },
               "value": "",
               "hint": {
                 "en": "Days of energy history kept on this Homey, and whether the older years are all fetched.",
-                "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn."
+                "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn.",
+                "de": "Tage des Energieverlaufs auf diesem Homey, und ob die älteren Jahre alle abgerufen sind.",
+                "fr": "Nombre de jours d'historique d'énergie conservés sur ce Homey ; indique aussi si toutes les années plus anciennes ont été récupérées.",
+                "es": "Días de historial de energía guardados en este Homey, y si ya se han obtenido todos los años anteriores."
               }
             }
           ]
@@ -908,7 +1247,10 @@
           "type": "group",
           "label": {
             "en": "Hot water alert",
-            "nl": "Warmwatermelding"
+            "nl": "Warmwatermelding",
+            "de": "Warmwassermeldung",
+            "fr": "Alerte d'eau chaude",
+            "es": "Aviso de agua caliente"
           },
           "children": [
             {
@@ -916,11 +1258,17 @@
               "type": "number",
               "label": {
                 "en": "Alert below",
-                "nl": "Melding onder"
+                "nl": "Melding onder",
+                "de": "Meldung unter",
+                "fr": "Alerte sous",
+                "es": "Avisar por debajo de"
               },
               "hint": {
-                "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
-                "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag."
+                "en": "The tank top temperature below which 'The hot water is too cold' starts, at most once a day. For a message, make a Flow that starts with this card.",
+                "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag. Wil je een bericht, maak dan een Flow die met deze kaart begint.",
+                "de": "Die Temperatur oben im Speicher, unter der „Das Warmwasser ist zu kalt“ startet, höchstens einmal am Tag. Für eine Nachricht erstelle einen Flow, der mit dieser Karte beginnt.",
+                "fr": "La température en haut du ballon sous laquelle « La température de l'eau chaude est trop basse » se déclenche, au plus une fois par jour. Pour recevoir un message, créez un Flow qui commence par cette carte.",
+                "es": "La temperatura en la parte superior del depósito por debajo de la cual se activa «El agua caliente está demasiado fría», como máximo una vez al día. Para recibir un mensaje, crea un Flow que empiece con esta tarjeta."
               },
               "value": 40,
               "min": 20,
@@ -928,7 +1276,10 @@
               "step": 0.5,
               "units": {
                 "en": "°C",
-                "nl": "°C"
+                "nl": "°C",
+                "de": "°C",
+                "fr": "°C",
+                "es": "°C"
               }
             },
             {
@@ -936,11 +1287,17 @@
               "type": "number",
               "label": {
                 "en": "Alert from",
-                "nl": "Melding vanaf"
+                "nl": "Melding vanaf",
+                "de": "Meldung ab",
+                "fr": "Alerte à partir de",
+                "es": "Avisar desde"
               },
               "hint": {
                 "en": "Hour the alert window starts, in your Homey's time zone.",
-                "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey."
+                "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey.",
+                "de": "Stunde, in der das Meldungsfenster beginnt, in der Zeitzone deines Homey.",
+                "fr": "Heure de début de la plage d'alerte, dans le fuseau horaire de votre Homey.",
+                "es": "Hora a la que empieza la franja de avisos, en la zona horaria de tu Homey."
               },
               "value": 17,
               "min": 0,
@@ -948,7 +1305,10 @@
               "step": 1,
               "units": {
                 "en": "h",
-                "nl": "u"
+                "nl": "u",
+                "de": "h",
+                "fr": "h",
+                "es": "h"
               }
             },
             {
@@ -956,11 +1316,17 @@
               "type": "number",
               "label": {
                 "en": "Alert until",
-                "nl": "Melding tot"
+                "nl": "Melding tot",
+                "de": "Meldung bis",
+                "fr": "Alerte jusqu'à",
+                "es": "Avisar hasta"
               },
               "hint": {
                 "en": "Hour it ends: lower than the start runs past midnight, equal turns the alert off.",
-                "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit."
+                "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit.",
+                "de": "Stunde, in der es endet: Liegt sie vor dem Beginn, läuft das Fenster über Mitternacht; sind beide gleich, ist die Meldung ausgeschaltet.",
+                "fr": "Heure de fin. Si elle précède l'heure de début, la plage se prolonge après minuit ; si elle est identique, l'alerte est désactivée.",
+                "es": "Hora a la que termina: si es menor que la de inicio, la franja pasa de medianoche; si es igual, el aviso se desactiva."
               },
               "value": 22,
               "min": 0,
@@ -968,7 +1334,10 @@
               "step": 1,
               "units": {
                 "en": "h",
-                "nl": "u"
+                "nl": "u",
+                "de": "h",
+                "fr": "h",
+                "es": "h"
               }
             }
           ]
@@ -977,7 +1346,10 @@
           "type": "group",
           "label": {
             "en": "Water pressure alert",
-            "nl": "Waterdrukmelding"
+            "nl": "Waterdrukmelding",
+            "de": "Wasserdruckmeldung",
+            "fr": "Alerte de pression de l'eau",
+            "es": "Aviso de presión del agua"
           },
           "children": [
             {
@@ -985,11 +1357,17 @@
               "type": "number",
               "label": {
                 "en": "Alert below",
-                "nl": "Melding onder"
+                "nl": "Melding onder",
+                "de": "Meldung unter",
+                "fr": "Alerte sous",
+                "es": "Avisar por debajo de"
               },
               "hint": {
-                "en": "The heating water pressure below which 'The water pressure dropped below the limit' fires. It fires again only after the pressure rose above this limit plus 0.2 bar.",
-                "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+                "en": "The heating water pressure below which 'The water pressure dropped below the limit' starts. It starts again only after the pressure rose above this limit plus 0.2 bar. For a message, make a Flow that starts with this card.",
+                "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan. Wil je een bericht, maak dan een Flow die met deze kaart begint.",
+                "de": "Der Wasserdruck der Heizung, unter dem „Der Wasserdruck ist unter den Grenzwert gefallen“ startet. Startet erst wieder, nachdem der Druck über diesen Grenzwert plus 0,2 bar gestiegen ist. Für eine Nachricht erstelle einen Flow, der mit dieser Karte beginnt.",
+                "fr": "La pression de l'eau de chauffage sous laquelle « La pression de l'eau est passée sous la limite » se déclenche. Ne se déclenche à nouveau qu'après une remontée de la pression au-dessus de cette limite plus 0,2 bar. Pour recevoir un message, créez un Flow qui commence par cette carte.",
+                "es": "La presión del agua de la calefacción por debajo de la cual se activa «La presión del agua ha bajado del límite». Solo vuelve a activarse cuando la presión ha superado este límite más 0,2 bar. Para recibir un mensaje, crea un Flow que empiece con esta tarjeta."
               },
               "value": 1,
               "min": 0.5,
@@ -997,7 +1375,10 @@
               "step": 0.1,
               "units": {
                 "en": "bar",
-                "nl": "bar"
+                "nl": "bar",
+                "de": "bar",
+                "fr": "bar",
+                "es": "bar"
               }
             }
           ]
@@ -1009,7 +1390,10 @@
     "energy": {
       "name": {
         "en": "Energy by mode",
-        "nl": "Energie per modus"
+        "nl": "Energie per modus",
+        "de": "Energie pro Betriebsart",
+        "fr": "Énergie par mode",
+        "es": "Energía por modo"
       },
       "height": 330,
       "settings": [
@@ -1018,11 +1402,17 @@
           "type": "autocomplete",
           "title": {
             "en": "Heat pump",
-            "nl": "Warmtepomp"
+            "nl": "Warmtepomp",
+            "de": "Wärmepumpe",
+            "fr": "Pompe à chaleur",
+            "es": "Bomba de calor"
           },
           "hint": {
             "en": "Leave empty when you have one heat pump.",
-            "nl": "Laat leeg als je één warmtepomp hebt."
+            "nl": "Laat leeg als je één warmtepomp hebt.",
+            "de": "Leer lassen, wenn du nur eine Wärmepumpe hast.",
+            "fr": "Laissez vide si vous n'avez qu'une pompe à chaleur.",
+            "es": "Déjalo vacío si tienes una sola bomba de calor."
           }
         },
         {
@@ -1030,7 +1420,10 @@
           "type": "dropdown",
           "title": {
             "en": "Period",
-            "nl": "Periode"
+            "nl": "Periode",
+            "de": "Zeitraum",
+            "fr": "Période",
+            "es": "Periodo"
           },
           "value": "year",
           "values": [
@@ -1038,21 +1431,30 @@
               "id": "month",
               "title": {
                 "en": "This month, by day",
-                "nl": "Deze maand, per dag"
+                "nl": "Deze maand, per dag",
+                "de": "Dieser Monat, pro Tag",
+                "fr": "Ce mois-ci, par jour",
+                "es": "Este mes, por día"
               }
             },
             {
               "id": "year",
               "title": {
                 "en": "Last 12 months, by month",
-                "nl": "Laatste 12 maanden, per maand"
+                "nl": "Laatste 12 maanden, per maand",
+                "de": "Letzte 12 Monate, pro Monat",
+                "fr": "12 derniers mois, par mois",
+                "es": "Últimos 12 meses, por mes"
               }
             },
             {
               "id": "all",
               "title": {
                 "en": "All years, by year",
-                "nl": "Alle jaren, per jaar"
+                "nl": "Alle jaren, per jaar",
+                "de": "Alle Jahre, pro Jahr",
+                "fr": "Toutes les années, par an",
+                "es": "Todos los años, por año"
               }
             }
           ]
@@ -1069,7 +1471,10 @@
     "hotwater": {
       "name": {
         "en": "Hot water",
-        "nl": "Warm water"
+        "nl": "Warm water",
+        "de": "Warmwasser",
+        "fr": "Eau chaude",
+        "es": "Agua caliente"
       },
       "height": 270,
       "settings": [
@@ -1078,11 +1483,17 @@
           "type": "autocomplete",
           "title": {
             "en": "Heat pump",
-            "nl": "Warmtepomp"
+            "nl": "Warmtepomp",
+            "de": "Wärmepumpe",
+            "fr": "Pompe à chaleur",
+            "es": "Bomba de calor"
           },
           "hint": {
             "en": "Leave empty when you have one heat pump.",
-            "nl": "Laat leeg als je één warmtepomp hebt."
+            "nl": "Laat leeg als je één warmtepomp hebt.",
+            "de": "Leer lassen, wenn du nur eine Wärmepumpe hast.",
+            "fr": "Laissez vide si vous n'avez qu'une pompe à chaleur.",
+            "es": "Déjalo vacío si tienes una sola bomba de calor."
           }
         }
       ],
@@ -1097,7 +1508,10 @@
     "status": {
       "name": {
         "en": "Heat pump",
-        "nl": "Warmtepomp"
+        "nl": "Warmtepomp",
+        "de": "Wärmepumpe",
+        "fr": "Pompe à chaleur",
+        "es": "Bomba de calor"
       },
       "height": 270,
       "settings": [
@@ -1106,11 +1520,17 @@
           "type": "autocomplete",
           "title": {
             "en": "Heat pump",
-            "nl": "Warmtepomp"
+            "nl": "Warmtepomp",
+            "de": "Wärmepumpe",
+            "fr": "Pompe à chaleur",
+            "es": "Bomba de calor"
           },
           "hint": {
             "en": "Leave empty when you have one heat pump.",
-            "nl": "Laat leeg als je één warmtepomp hebt."
+            "nl": "Laat leeg als je één warmtepomp hebt.",
+            "de": "Leer lassen, wenn du nur eine Wärmepumpe hast.",
+            "fr": "Laissez vide si vous n'avez qu'une pompe à chaleur.",
+            "es": "Déjalo vacío si tienes una sola bomba de calor."
           }
         }
       ],
@@ -1128,18 +1548,27 @@
       "type": "boolean",
       "title": {
         "en": "Backup heater",
-        "nl": "Elektrische bijverwarming"
+        "nl": "Elektrische bijverwarming",
+        "de": "Heizstab",
+        "fr": "Appoint électrique",
+        "es": "Resistencia de apoyo"
       },
       "getable": true,
       "setable": false,
       "insights": true,
       "insightsTitleTrue": {
         "en": "Backup heater on",
-        "nl": "Bijverwarming aan"
+        "nl": "Bijverwarming aan",
+        "de": "Heizstab an",
+        "fr": "Appoint électrique activé",
+        "es": "Resistencia de apoyo encendida"
       },
       "insightsTitleFalse": {
         "en": "Backup heater off",
-        "nl": "Bijverwarming uit"
+        "nl": "Bijverwarming uit",
+        "de": "Heizstab aus",
+        "fr": "Appoint électrique désactivé",
+        "es": "Resistencia de apoyo apagada"
       },
       "uiComponent": "sensor",
       "uiState": false,
@@ -1149,7 +1578,10 @@
       "type": "number",
       "title": {
         "en": "Backup heater hours",
-        "nl": "Draaiuren bijverwarming"
+        "nl": "Draaiuren bijverwarming",
+        "de": "Betriebsstunden Heizstab",
+        "fr": "Heures de marche de l'appoint électrique",
+        "es": "Horas de la resistencia de apoyo"
       },
       "getable": true,
       "setable": false,
@@ -1157,7 +1589,10 @@
       "uiComponent": "sensor",
       "units": {
         "en": "h",
-        "nl": "u"
+        "nl": "u",
+        "de": "h",
+        "fr": "h",
+        "es": "h"
       },
       "decimals": 0,
       "icon": "/assets/capabilities/hours.svg"
@@ -1166,18 +1601,27 @@
       "type": "boolean",
       "title": {
         "en": "Compressor",
-        "nl": "Compressor"
+        "nl": "Compressor",
+        "de": "Kompressor",
+        "fr": "Compresseur",
+        "es": "Compresor"
       },
       "getable": true,
       "setable": false,
       "insights": true,
       "insightsTitleTrue": {
         "en": "Compressor started",
-        "nl": "Compressor gestart"
+        "nl": "Compressor gestart",
+        "de": "Kompressor gestartet",
+        "fr": "Compresseur démarré",
+        "es": "Compresor en marcha"
       },
       "insightsTitleFalse": {
         "en": "Compressor stopped",
-        "nl": "Compressor gestopt"
+        "nl": "Compressor gestopt",
+        "de": "Kompressor gestoppt",
+        "fr": "Compresseur arrêté",
+        "es": "Compresor parado"
       },
       "uiComponent": "sensor",
       "icon": "/assets/capabilities/compressor.svg",
@@ -1187,7 +1631,10 @@
       "type": "number",
       "title": {
         "en": "Efficiency (12 months)",
-        "nl": "Rendement (12 maanden)"
+        "nl": "Rendement (12 maanden)",
+        "de": "Effizienz (12 Monate)",
+        "fr": "Rendement (12 mois)",
+        "es": "Rendimiento (12 meses)"
       },
       "getable": true,
       "setable": false,
@@ -1200,7 +1647,10 @@
       "type": "number",
       "title": {
         "en": "Hot water use",
-        "nl": "Warmwaterverbruik"
+        "nl": "Warmwaterverbruik",
+        "de": "Warmwasserverbrauch",
+        "fr": "Consommation d'eau chaude",
+        "es": "Consumo de agua caliente"
       },
       "getable": true,
       "setable": false,
@@ -1208,7 +1658,10 @@
       "uiComponent": "sensor",
       "units": {
         "en": "L/day",
-        "nl": "L/dag"
+        "nl": "L/dag",
+        "de": "L/Tag",
+        "fr": "L/jour",
+        "es": "L/día"
       },
       "decimals": 0,
       "chartType": "column",
@@ -1218,7 +1671,10 @@
       "type": "string",
       "title": {
         "en": "Last fault",
-        "nl": "Laatste storing"
+        "nl": "Laatste storing",
+        "de": "Letzte Störung",
+        "fr": "Dernier défaut",
+        "es": "Última avería"
       },
       "getable": true,
       "setable": false,
@@ -1229,7 +1685,10 @@
       "type": "enum",
       "title": {
         "en": "Mode",
-        "nl": "Modus"
+        "nl": "Modus",
+        "de": "Betriebsart",
+        "fr": "Mode",
+        "es": "Modo"
       },
       "getable": true,
       "setable": false,
@@ -1240,28 +1699,40 @@
           "id": "heating",
           "title": {
             "en": "Heating",
-            "nl": "Verwarmen"
+            "nl": "Verwarmen",
+            "de": "Heizen",
+            "fr": "Chauffage",
+            "es": "Calefacción"
           }
         },
         {
           "id": "hot_water",
           "title": {
             "en": "Hot water",
-            "nl": "Warm water"
+            "nl": "Warm water",
+            "de": "Warmwasser",
+            "fr": "Eau chaude",
+            "es": "Agua caliente"
           }
         },
         {
           "id": "cooling",
           "title": {
             "en": "Cooling",
-            "nl": "Koelen"
+            "nl": "Koelen",
+            "de": "Kühlen",
+            "fr": "Refroidissement",
+            "es": "Refrigeración"
           }
         },
         {
           "id": "standby",
           "title": {
             "en": "Standby",
-            "nl": "Stand-by"
+            "nl": "Stand-by",
+            "de": "Stand-by",
+            "fr": "Veille",
+            "es": "En espera"
           }
         }
       ]
@@ -1270,7 +1741,10 @@
       "type": "number",
       "title": {
         "en": "Room setpoint",
-        "nl": "Ingestelde temperatuur"
+        "nl": "Ingestelde temperatuur",
+        "de": "Solltemperatur Raum",
+        "fr": "Consigne de température ambiante",
+        "es": "Temperatura ambiente deseada"
       },
       "getable": true,
       "setable": false,
@@ -1278,7 +1752,10 @@
       "uiComponent": "sensor",
       "units": {
         "en": "°C",
-        "nl": "°C"
+        "nl": "°C",
+        "de": "°C",
+        "fr": "°C",
+        "es": "°C"
       },
       "decimals": 1,
       "chartType": "stepLine",
@@ -1288,7 +1765,10 @@
       "type": "number",
       "title": {
         "en": "Water pressure",
-        "nl": "Waterdruk"
+        "nl": "Waterdruk",
+        "de": "Wasserdruck",
+        "fr": "Pression de l'eau",
+        "es": "Presión del agua"
       },
       "getable": true,
       "setable": false,
@@ -1296,7 +1776,10 @@
       "uiComponent": "sensor",
       "units": {
         "en": "bar",
-        "nl": "bar"
+        "nl": "bar",
+        "de": "bar",
+        "fr": "bar",
+        "es": "bar"
       },
       "decimals": 1,
       "icon": "/assets/capabilities/pressure.svg"

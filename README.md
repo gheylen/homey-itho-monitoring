@@ -17,15 +17,15 @@ A short Dutch summary is at the end: [Nederlands](#nederlands).
 - Energy use in kWh, in total and split into heating, hot water, cooling and standby, ready for Homey Energy.
 - An efficiency estimate over the last 12 months, and per period in the energy widget.
 - A fault alarm and the last fault from Itho's fault log, with a Flow trigger for every new fault.
-- A "hot water is low" alert inside a time window you choose, at most once a day.
+- A "the hot water is too cold" alert inside a time window you choose, at most once a day.
 - Three dashboard widgets: status, energy by mode (with history back to installation), and hot water.
 - Log in with your Itho e-mail address and password. The app keeps the login alive by itself. When it stops working, for example after a password change, a timeline notification and a Flow trigger tell you, and Repair fixes it.
 - When Itho changes its portal, the app says which part stopped working, keeps the rest running, and tells you through a Flow trigger once the problem has lasted an hour (see [When Itho changes something](#when-itho-changes-something)).
-- English and Dutch.
+- English, Dutch, German, French and Spanish.
 
 ## Requirements
 
-- A Homey Pro running Homey 13.6.0 or newer. The app runs locally on the Homey.
+- A Homey Pro running Homey 13.6.0 or newer; older versions are untested. The app runs locally on the Homey.
 - An Itho Daalderop heat pump (WPU) that shows up in Itho's resident monitoring portal, [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl), with your own login.
 - The e-mail address and password you use for that portal. Two-step verification at every login is not supported (see [Limitations](#limitations)).
 
@@ -80,10 +80,10 @@ The app holds one Itho account for all its heat pumps. A login during repair, or
 | Outdoor temperature | `measure_temperature.outdoor` | `T_out` | |
 | Tank top | `measure_temperature.tank_top` | `T_BoilTop` | |
 | Tank bottom | `measure_temperature.tank_bottom` | `T_BoilDwn` | |
-| Ground loop in | `measure_temperature.source_in` | `T_Source_S` | The portal's *GroundSourceTempHeatPumpIn*. −10 to 40 °C; an exact 0 means no sensor until the sensor has shown another value. |
-| Ground loop out | `measure_temperature.source_out` | `T_Source_R` | The portal's *GroundSourceTempHeatPumpOut*. −10 to 40 °C; an exact 0 means no sensor until the sensor has shown another value. |
+| Ground loop in | `measure_temperature.source_in` | `T_Source_S` | The portal's *GroundSourceTempHeatPumpIn*. −10 to 40 °C; an exact 0 means no sensor until the sensor has shown another value, and whenever both ground loop sensors read it. |
+| Ground loop out | `measure_temperature.source_out` | `T_Source_R` | The portal's *GroundSourceTempHeatPumpOut*. −10 to 40 °C; an exact 0 means no sensor until the sensor has shown another value, and whenever both ground loop sensors read it. |
 | Water pressure | `itho_water_pressure` | `P_Sens` | The heating water pressure in bar (the portal's *WaterPressure*), 0 to 4 bar. An exact 0 means no sensor until the sensor has shown another value; after that, 0 bar is shown and the low-pressure alert fires. Custom, because Homey's `measure_pressure` is atmospheric pressure in mbar. |
-| Mode | `itho_mode` | `DhwMode`, `ChMode`, `FcMode` | Hot water wins over heating, and heating over cooling; otherwise standby: no demand, which Itho calls `TimeModeOff`. |
+| Mode | `itho_mode` | `DhwMode`, `ChMode`, `FcMode` | Hot water wins over heating, and heating over cooling; otherwise standby: no demand, which Itho calls `TimeModeOff`. A flag that is missing now, after it was reported before, leaves the mode as it was. |
 | Compressor | `itho_compressor` | `ComprCH`, `ComprDHW` | Shown on the heat pump's tile while it runs. |
 | Backup heater | `itho_backup_heater` | `ElemCH`, `ElemDHW` | On while the electric backup heater runs for heating or hot water (the portal's *EHeaterCV*, *EHeaterTapWater*). Not shown on the tile. |
 | Hot water use | `itho_hot_water_litres` | `Domestic_Hot_Water_Consumed` | Litres per day, as Itho reports it. |
@@ -99,7 +99,7 @@ The app holds one Itho account for all its heat pumps. A login during repair, or
 
 The app uses Homey's standard capabilities where one fits. Mode and setpoint are custom read-only capabilities on purpose. `thermostat_mode` and `target_temperature` are control capabilities: Homey would offer "set" actions for them, while this app never writes. Hot water is also not a thermostat mode.
 
-Every value is checked before it is shown. It must be a finite number in a plausible range, and the mode and heater flags must be 0 or 1. Itho reports a sensor that is not fitted as 0, so the room, setpoint and tank readings ignore an exact 0, and the ground loop and water pressure ignore it until the sensor has shown another value. A missing or unusable value leaves the old one in place and is logged once. An energy counter that steps backwards is ignored, so Homey Energy never sees negative use. A counter that resets, falling below half its old value, is accepted, but a counter that reads exactly 0 after a higher value counts as a missing reading. An empty answer from Itho counts as a failed read.
+Every value is checked before it is shown. It must be a finite number in a plausible range, and the mode and heater flags must be 0 or 1. Itho reports a sensor that is not fitted as 0, so the room, setpoint and tank readings ignore an exact 0, and the ground loop and water pressure ignore it until the sensor has shown another value. When both ground loop sensors read exactly 0 at once, that is never a reading. A missing or unusable value leaves the old one in place and is logged once. An energy counter that steps backwards is ignored, and reported as a data problem when it stays lower for an hour. A counter that resets, falling below half its old value, is accepted, but a counter that reads exactly 0 after a higher value counts as a missing reading. An empty answer from Itho counts as a failed read.
 
 Heat pump models that do not report a value leave its capability empty.
 
@@ -112,7 +112,7 @@ Homey adds its standard cards for the main capabilities: *the energy changed*, a
 | Trigger | The mode changed | token `mode` (localized name) |
 | Trigger | The compressor started or stopped | token `running` (yes/no) |
 | Trigger | A fault was logged | tokens `code`, `description`, `date` |
-| Trigger | Hot water is low | token `temperature` (tank top) |
+| Trigger | The hot water is too cold | token `temperature` (tank top) |
 | Trigger | The water pressure dropped below the limit | token `pressure` (bar) |
 | Trigger | The backup heater started | token `circuit` (heating or hot water) |
 | Trigger | A temperature changed | argument: which temperature; token `temperature` |
@@ -124,17 +124,19 @@ Homey adds its standard cards for the main capabilities: *the energy changed*, a
 | Condition | A temperature is / is not below or above … °C | arguments: which temperature, below or above, temperature |
 | Action | Read the values now | |
 
+A condition gives an error, never yes or no, while the heat pump has no value for it yet.
+
 How the triggers that are not plain changes decide:
 
 - **The tank top dropped below** fires once when the tank top crosses the limit. The generic temperature trigger with a *below* condition would fire on every new value while it stays below, so the crossing trigger stays.
 - **A fault was logged** fires once per fault episode. Itho logs a fault once for each day it occurs. A code fires again only after 14 days without it. The fault history that exists at pairing never fires.
-- **Hot water is low** fires when the tank top is below the threshold (default 40 °C) within the time window (default 17:00 to 22:00, in your Homey's time zone), at most once per day. These three values are settings of the heat pump.
+- **The hot water is too cold** fires when the tank top is below the threshold (default 40 °C) within the time window (default 17:00 to 22:00, in your Homey's time zone), at most once per day. These three values are settings of the heat pump.
   - A window may run past midnight.
   - Setting start equal to end switches the alert off.
-- **The water pressure dropped below the limit** fires once when the pressure falls below the limit, a setting of the heat pump (default 1.0 bar, 0.5 to 2.0 bar). It fires again only after the pressure has risen above the limit plus 0.2 bar, so a pressure that hovers around the limit does not repeat it. A restart of the app remembers where it stands.
+- **The water pressure dropped below the limit** fires once when the pressure falls below the limit, a setting of the heat pump (default 1.0 bar, 0.5 to 2.0 bar). It fires again only after the pressure has risen above the limit plus 0.2 bar, or after you change the limit to one the pressure is not below, so a pressure that hovers around the limit does not repeat it. A restart of the app remembers where it stands.
 - **The backup heater started** fires when the heater's starts counter for heating or hot water rises, so a run shorter than the 5-minute poll is caught too. A counter that goes down was reset and never counts as a run; a reading of exactly 0 is a missing reading. Only a heat pump that does not report the counters falls back to the heater's flag turning on.
 
-The first reading after pairing or an update never fires a change: those triggers need a known previous value. The alerts are different: **The water pressure dropped below the limit** fires on the first low reading, and **Hot water is low** on the first reading in its window below the limit. Every state they keep is stored with the heat pump, so a restart neither repeats nor loses one. A store write that fails is logged and the trigger fires anyway.
+The first reading after pairing or an update never fires a change: those triggers need a known previous value. The alerts are different: **The water pressure dropped below the limit** fires on the first low reading, and **The hot water is too cold** on the first reading in its window below the limit. Every state they keep is stored with the heat pump, so a restart neither repeats nor loses one. A store write that fails is logged and the trigger fires anyway.
 
 ## Status page
 
@@ -168,7 +170,7 @@ The energy history is built in the background after pairing:
 - It refreshes the last three days once a day, also while the backfill still runs.
 - When no history step has worked for 24 hours, that is a data problem (area `history`).
 - The history is kept on your Homey with the heat pump.
-- A day's energy is the counter at the end of that day minus the counter at the end of the day before. Today's bar is the live counters minus the end of yesterday.
+- A day's energy is the counter at the end of that day minus the counter at the end of the day before. Today's bar is the live counters minus the end of yesterday. Itho's days begin at 00:00 UTC. Until the app reads the history after that, at most an hour later when Itho answers, yesterday's energy shows in today's bar.
 
 ## Energy
 
@@ -217,7 +219,7 @@ Not a data problem:
 - network errors, timeouts and server errors, which are outages and have their own messages, until no new values have come for over an hour;
 - an empty answer during Itho's maintenance, which counts as a failed read;
 - a wrong password, a locked account and two-step verification;
-- a sensor that is not fitted (an exact 0) and a value your model never reported.
+- a sensor that is not fitted (always an exact 0) and a value your model never reported. A sensor that gave real values before and then stays at 0 is one.
 
 **The login expired** stays a separate trigger: it asks you to act (Repair), and most expiries are not a change at Itho.
 
@@ -261,16 +263,16 @@ How to follow a change in the code, with the read-only probe script, is in [docs
 | "Itho has locked this account for a while" | Too many wrong attempts. Wait before you try again (Itho decides how long), or reset the password at monitoring.climateforlife.nl. The app never retries a refused password by itself. |
 | "This account asks for two-step verification" | The app cannot do two-step verification. If Itho asks for it only once, finish it at monitoring.climateforlife.nl and try again. |
 | "Itho's login answered in an unexpected way" | Log in once at monitoring.climateforlife.nl and finish any pending step, such as a password change or new terms. Then try again. |
-| "Itho's login cannot be reached right now" | Itho's login page did not answer. Try again in a few minutes. An added heat pump retries by itself. |
+| "Logging in to Itho does not work right now" | Itho's login did not answer, or answered with an error. Try again in a few minutes. An added heat pump retries by itself. |
 | "No Itho heat pump was found on this account" | Log in with the account that shows your heat pump in the portal. Only heat pumps (WPU) are supported. |
-| "This account does not see every heat pump already added" | The app holds one Itho account. Log in with the account the added heat pumps belong to. |
+| "This account does not see every heat pump already added" | Was a heat pump replaced or removed? Delete the old one in Homey first. Otherwise log in with the account the added heat pumps belong to: the app holds one Itho account. |
 | "Every heat pump on this account is already added" | Nothing to add. To log in again, use Repair on the heat pump. |
 | "Itho refused the request, also after a fresh login" | Itho refuses the app's requests for a reason other than the password. The app keeps retrying, slowing down to once every 30 minutes, logs in again less often each time, down to once every 4 hours, and recovers by itself. |
 | Warning "No usable value from Itho for: …" | Itho sends a value for it, but not a usable one, for an hour now: often a sensor that broke or came loose. The value keeps its last reading. Check the sensor, or ask your installer. |
 | Warning "Itho changed something; not updating: …" | Itho changed part of its portal. The values named keep their last reading; the rest keeps working. Check the status page for the details, and update the app when a new version follows the change. The warning clears by itself once the check passes. |
 | The trigger "A data problem occurred" fired | As above. The `what` token says which part and what is wrong. Please report it with **Copy diagnostics** from the status page. |
 | Warning "Itho has sent no new values for over an hour" | Itho's portal has no fresh data from the heat pump: check the heat pump's internet connection. The warning clears when new values arrive. |
-| The heat pump is unavailable with a network or portal error | The app keeps retrying, slowing down to once every 30 minutes, and recovers by itself when the portal answers again. |
+| The heat pump is unavailable with a network or portal error | The app keeps retrying, slowing down to once every 30 minutes, and recovers by itself when the portal answers again. When Itho's login itself was broken, that can take up to 4 hours; Repair logs in at once. |
 | A capability stays empty | Your model does not report that value, or it reports an implausible one. The app logs the metric's name once when this starts. |
 | A widget is greyed out | Its data is more than 30 minutes old: Itho sent no new values, or the app cannot reach it. The heat pump's status says which. |
 | The energy widget says it is building the history | The first fill reads one year per request, two minutes apart. Give it a few minutes per year since installation. |
@@ -313,13 +315,13 @@ The app is read-only, and it uses the same portal API that the resident portal u
 
 [MIT](LICENSE) © 2026 gheylen
 
-The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: they are Itho Daalderop's and show which device the app supports.
+The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: they are Itho Daalderop's own product and installation photos, used only to show which device the app supports.
 
 ## Nederlands
 
-Een onofficiële Homey-app die je Itho Daalderop warmtepomp (WPU) **alleen uitleest** via het bewonersportaal [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl). De app verandert nooit iets aan de warmtepomp en is niet van, of gesteund door, Itho Daalderop.
+Een onofficiële Homey-app die je Itho Daalderop-warmtepomp (WPU) **alleen uitleest** via het bewonersportaal [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl). De app verandert nooit iets aan de warmtepomp en is niet van, of gesteund door, Itho Daalderop.
 
-- **Koppelen**: log in met het e-mailadres en wachtwoord van [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl) en kies je warmtepomp. Ze krijgt als naam "Itho", het type en het model, bijvoorbeeld Itho WPU 5G. De app houdt de login zelf actief. Bovenaan haar instellingen staan model, type en serienummer, de eerste dag in de geschiedenis van Itho, het tijdstip van de nieuwste waarden en de energiegeschiedenis.
+- **Koppelen**: log in met het e-mailadres en wachtwoord van [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl) en kies je warmtepomp. Hij krijgt als naam "Itho", het type en het model, bijvoorbeeld Itho WPU 5G. De app houdt de login zelf actief. Bovenaan zijn instellingen staan model, type en serienummer, de eerste dag in de geschiedenis van Itho, het tijdstip van de nieuwste waarden en de energiegeschiedenis.
 - **Login verlopen**: de warmtepomp wordt onbeschikbaar en je krijgt één melding in de tijdlijn. Open de warmtepomp, Instellingen, Repareren, en log opnieuw in. Na een geweigerd wachtwoord probeert de app het niet zelf opnieuw, zodat je account niet geblokkeerd raakt.
 - **Niet ondersteund**: verificatie in twee stappen bij elke login.
 - **Wijzigingen bij Itho**: verandert Itho een deel van het portaal, dan toont de warmtepomp welke waarden niet meer bijgewerkt worden, en houden die hun laatste waarde. De rest blijft werken. De Flow-kaart *Er is een gegevensprobleem opgetreden* laat het je weten zodra een probleem een uur duurt.
@@ -332,7 +334,7 @@ Een onofficiële Homey-app die je Itho Daalderop warmtepomp (WPU) **alleen uitle
   - kWh per modus, en een schatting van het rendement over 12 maanden;
   - storingen: een alarm en de laatste storing uit het storingslogboek van Itho.
 
-  Daarnaast zijn er Flow-kaarten en drie dashboard-widgets.
+  Daarnaast zijn er Flow-kaarten en drie dashboardwidgets.
 - **Energie**: de warmtepomp staat standaard uit in Homey Energie, omdat veel huizen hem al apart meten. Heb je geen andere meter, schakel dan in de instellingen van de warmtepomp de uitsluiting van Energie uit.
 - **Hulp**: open een [issue](https://github.com/gheylen/homey-itho-monitoring/issues) op GitHub, met de versie van de app en de tekst van *Diagnose kopiëren* op de statuspagina.
 - **Privacy**:

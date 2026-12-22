@@ -120,7 +120,7 @@ test('config.php unreachable at app start with no cached copy: waits, then recov
   });
   s.net.outage = 'config';
   await s.core.start();
-  assert.ok(s.logs.some((l) => /^Portal configuration not available yet/.test(l)));
+  assert.ok(s.logs.some((l) => /^Portal configuration not refreshed/.test(l)));
   await addHeatPump(s);
   await s.timers.runFor(2 * HOUR);
   assert.equal(s.device.status.available, false);
@@ -211,4 +211,20 @@ test('the DST nights (29 Mar and 25 Oct 2026): hot-water window, today\'s kWh an
   assert.deepEqual(faults.map((f) => f.days), [['2026-03-29', '2026-03-30'], ['2026-10-25', '2026-10-26']]);
   assert.equal(hasRecentFault(faults, '2026-10-27'), true);
   assert.equal(hasRecentFault(faults, '2026-10-28'), false);
+});
+
+test('after a night without a router the values are back within half an hour, also when Itho wants a full login', async () => {
+  for (const hours of [2, 4, 9]) {
+    const s = scenario();
+    await pairedAndRunning(s);
+    s.net.outage = 'network';
+    await s.timers.runFor(hours * HOUR);
+    assert.equal(s.device.status.available, false);
+    s.world.renewMode = 'reject';
+    s.net.outage = null;
+    await s.timers.runFor(35 * MIN);
+    assert.equal(s.device.status.available, true, `after ${hours} hours`);
+    s.controller.stop();
+    s.core.stop();
+  }
 });

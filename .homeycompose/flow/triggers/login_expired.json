@@ -2,10 +2,16 @@
   "id": "login_expired",
   "title": {
     "en": "The login expired",
-    "nl": "De login is verlopen"
+    "nl": "De login is verlopen",
+    "de": "Die Anmeldung ist abgelaufen",
+    "fr": "La connexion a expiré",
+    "es": "La sesión ha caducado"
   },
   "hint": {
-    "en": "Fires once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
-    "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren."
+    "en": "Starts once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
+    "nl": "Gaat één keer af wanneer de app niet meer zelf kan inloggen bij Itho, bijvoorbeeld na een wachtwoordwijziging. Log opnieuw in: open de warmtepomp, Instellingen, Repareren.",
+    "de": "Startet einmal, wenn sich die App nicht mehr selbst bei Itho anmelden kann, zum Beispiel nach einer Passwortänderung. Melde dich erneut an: Öffne die Wärmepumpe, Einstellungen, Reparieren.",
+    "fr": "Se déclenche une fois quand l'app ne peut plus se connecter elle-même à Itho, par exemple après un changement de mot de passe. Reconnectez-vous : ouvrez la pompe à chaleur, Paramètres, Réparer.",
+    "es": "Se activa una vez cuando la app ya no puede iniciar sesión en Itho por sí misma, por ejemplo tras un cambio de contraseña. Inicia sesión de nuevo: abre la bomba de calor, Ajustes, Reparar."
   }
 }

@@ -52,6 +52,11 @@ class WpuDevice extends Homey.Device {
       },
     });
     await this.controller.init();
+    // deleted or stopped while it started
+    if (this._gone) {
+      this.controller.stop();
+      return;
+    }
     core.attach(this.getData().id, this.controller);
   }
 
@@ -85,14 +90,19 @@ class WpuDevice extends Homey.Device {
   }
 
   async onUninit() {
+    this._gone = true;
     if (this.controller) this.controller.stop();
     if (this.homey.app.core) this.homey.app.core.detach(this.getData().id);
   }
 
   /** Deleted by the user: with the last heat pump the app forgets the Itho login. */
   async onDeleted() {
+    this._gone = true;
     if (this.controller) this.controller.stop();
-    if (this.homey.app.core) this.homey.app.core.remove(this.getData().id);
+    if (!this.homey.app.core) return;
+    const { id } = this.getData();
+    const others = this.driver.getDevices().filter((device) => device.getData().id !== id).length;
+    this.homey.app.core.remove(id, { others });
   }
 }
 

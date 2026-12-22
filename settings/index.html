@@ -8,7 +8,7 @@
     :root {
       color-scheme: light dark;
       --bg: #ffffff; --fg: #1d2329; --muted: #5f6b76; --line: #e3e7eb; --card: #f6f8fa;
-      --ok: #2b8a3e; --bad: #c92a2a; --accent: #1F4E79; --on-accent: #ffffff;
+      --ok: #237032; --bad: #c92a2a; --accent: #1F4E79; --on-accent: #ffffff;
     }
     @media (prefers-color-scheme: dark) {
       :root { --bg: #16191d; --fg: #e8ecef; --muted: #9aa5b1; --line: #2c3238; --card: #1e2227; --ok: #69db7c; --bad: #ff8787; --accent: #74a9d8; --on-accent: #10202e; }
@@ -29,13 +29,12 @@
     button { margin-top: 16px; padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font-size: 14px; }
     textarea { width: 100%; box-sizing: border-box; height: 140px; margin-top: 8px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; }
     .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
   <h1 id="title"></h1>
   <p class="intro" id="intro"></p>
-  <p class="bad hidden" id="error"></p>
+  <p class="bad" id="error" role="alert"></p>
 
   <h2 id="loginH"></h2>
   <div class="card" id="login"></div>
@@ -49,7 +48,7 @@
   <div class="card"><ol id="events"></ol></div>
 
   <button id="copy" type="button"></button>
-  <div class="hint" id="copyHint"></div>
+  <div class="hint" id="copyHint" role="status"></div>
   <textarea id="text" readonly></textarea>
 
   <script type="text/javascript">
@@ -74,11 +73,15 @@
         parent.appendChild(r);
       }
 
+      function age(minutes) {
+        return minutes < 120 ? t('settings.minutes_ago', { minutes: minutes }) : t('settings.hours_ago', { hours: Math.round(minutes / 60) });
+      }
+
       function render(s) {
         var login = $('login');
         login.textContent = '';
         row(login, t('settings.account'), s.account || t('settings.none'));
-        var state = { ok: t('settings.login_ok'), expired: t('errors.login_expired'), none: t('settings.login_none') }[s.login];
+        var state = { ok: t('settings.login_ok'), expired: t('errors.login_expired'), failing: t('errors.login_failed'), none: t('settings.login_none') }[s.login];
         row(login, t('settings.login'), state, s.login === 'ok' ? 'ok' : 'bad');
         row(login, t('settings.session_expires'), s.expiresAt || t('settings.unknown'));
         row(login, t('settings.next_renewal'), s.nextRenewalAt || t('settings.none'));
@@ -107,7 +110,7 @@
           name.textContent = h.name;
           card.appendChild(name);
           if (!h.available) row(card, t('settings.state'), t('settings.unavailable'), 'bad');
-          row(card, t('settings.data_age'), h.dataAgeMinutes === null ? t('settings.no_data') : t('settings.minutes_ago', { minutes: h.dataAgeMinutes }),
+          row(card, t('settings.data_age'), h.dataAgeMinutes === null ? t('settings.no_data') : age(h.dataAgeMinutes),
             h.dataAgeMinutes !== null && h.dataAgeMinutes > 60 ? 'bad' : '');
           row(card, t('settings.history'), t(h.backfillDone ? 'settings.history_done' : 'settings.history_running', { days: h.historyDays }));
           row(card, t('settings.efficiency'), typeof h.scop === 'number' ? h.scop.toLocaleString(t('widgets.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : t('settings.unknown'));
@@ -143,6 +146,8 @@
         $('copyHint').textContent = ok ? t('settings.copied') : t('settings.copy_failed');
       }
 
+      document.documentElement.lang = t('widgets.locale');
+      $('text').setAttribute('aria-label', t('settings.diagnostics'));
       $('title').textContent = t('settings.title');
       $('intro').textContent = t('settings.intro');
       $('loginH').textContent = t('settings.login');
@@ -162,7 +167,6 @@
       Homey.api('GET', '/status', null, function (err, status) {
         if (err || !status) {
           $('error').textContent = t('settings.load_failed');
-          $('error').classList.remove('hidden');
         } else {
           render(status);
         }

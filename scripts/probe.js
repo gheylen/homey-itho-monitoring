@@ -171,8 +171,8 @@ async function runProbe({
   });
   const notes = [];
   const problems = {
-    seen: (scope, area, what) => notes.push(`${area}: ${what}`),
-    observe: (scope, area, whats) => whats.forEach((what) => notes.push(`${area}: ${what}`)),
+    seen: (scope, area, what) => notes.push(`${area}: ${what.text || what}`),
+    observe: (scope, area, whats) => whats.forEach((what) => notes.push(`${area}: ${what.text || what}`)),
     over: () => {},
   };
   const steps = {};
@@ -263,7 +263,7 @@ function anonymise(parts, secrets) {
       if (key === 'id' && /^\d+_\d+$/.test(value)) return value.replace(/^\d+_/, '0_');
       return text(value);
     }
-    if (typeof value === 'number' && key === 'deviceId') return 0;
+    if (typeof value === 'number' && (key === 'deviceId' || PERSONAL_KEYS.test(key) || SECRET_KEYS.test(key))) return 0;
     if (Array.isArray(value)) return value.map((v) => walk(v, key));
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [text(k), walk(v, k)]));
     return value;

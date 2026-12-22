@@ -85,6 +85,7 @@ function randomWorld() {
   const world = ithoWorld({ now: () => NOW, deviceId });
   world.email = `owner.${hex.slice(0, 6)}@household.example`;
   world.devices[0].serialNumber = `SN${hex.slice(0, 10)}`;
+  world.devices[1].serialNumber = 87654321;
   world.secrets.add(world.email);
   return world;
 }
@@ -118,7 +119,7 @@ test('probe: every step runs read-only against the fake Itho, and the snapshot h
 
   const snapshot = anonymise(parts, secrets);
   const text = JSON.stringify(snapshot).toLowerCase();
-  for (const value of [...world.secrets, world.deviceId, world.devices[0].serialNumber, world.email]) {
+  for (const value of [...world.secrets, world.deviceId, world.devices[0].serialNumber, '87654321', world.email]) {
     if (value.length >= 6) assert.ok(!text.includes(value.toLowerCase()), `the snapshot holds ${value.slice(0, 12)}…`);
   }
   assert.ok(!/eyJ[A-Za-z0-9_-]+\./.test(text), 'no JWT');

@@ -240,7 +240,7 @@ function formBody(body) {
  * sign-in page, the request formats of SelfAsserted and confirmed) and B2C's
  * documented answers after that (`loginMode`):
  * 'ok' (form_post to Itho's SSO), 'redirect' (confirmed answers with a 302),
- * 'wrong-password', 'locked', 'mfa', 'captcha', 'form-error', 'no-token',
+ * 'wrong-password', 'locked', 'mfa', 'captcha', 'form-error', 'odd-answer', 'terms', 'no-token',
  * 'callback-400' (a hiccup after B2C accepted the password), 'initiate-503',
  * 'page-500', 'forged'. `refuseRenewed` makes the API refuse every session
  * that came from a renewal. `signInPage`, `metrics`, `report` and
@@ -294,6 +294,8 @@ function ithoWorld({
     w.secrets.add(jwt);
     return jwt;
   };
+  /** Whether a path asks `what` of one of the account's devices. */
+  w.has = (pathname, what) => w.devices.some((d) => pathname === `/api/v2/devices/${d.deviceIdent}/${what}/`);
   w.credentials = () => ({ email: w.email, password: w.password });
 
   /** The B2C and SSO part of the fake; null when the request is not a login request. */
@@ -340,6 +342,7 @@ function ithoWorld({
         || raw !== `?tx=${PAGE_TRANS_ID}&p=B2C_1_SignUpandSignIn` || form.request_type !== 'RESPONSE') {
         return { status: 400, body: JSON.stringify({ status: '400', message: 'bad request' }) };
       }
+      if (w.loginMode === 'odd-answer') return { status: 200, body: '<html>maintenance</html>' };
       if (w.loginMode === 'locked') {
         return { status: 200, body: JSON.stringify({ status: '400', message: 'Your account is temporarily locked to prevent unauthorized use. Try again later.' }) };
       }
@@ -355,6 +358,7 @@ function ithoWorld({
       }
       w.selfAsserted = false;
       if (w.loginMode === 'mfa') return { status: 200, body: fixtureText('b2c-mfa.html') };
+      if (w.loginMode === 'terms') return { status: 200, body: fixtureText('b2c-mfa.html').replace(/Phonefactor-Verify/g, 'SelfAsserted') };
       if (w.loginMode === 'form-error') {
         const error = '<input type="hidden" name="error" value="access_denied" />'
           + '<input type="hidden" name="error_description" value="AADB2C90118: The user has forgotten their password." />';
@@ -429,10 +433,10 @@ function ithoWorld({
         if (w.freshMetrics) for (const entry of Object.values(json.results)) for (const m of entry.metrics) m.timeStamp = w.now() - 60 * 1000;
         return { status: 200, body: JSON.stringify(json).split(DEVICE_ID).join(w.deviceId) };
       }
-      if (req.method === 'GET' && u.pathname === `/api/v2/devices/${w.deviceId}/errornotifications/`) {
+      if (req.method === 'GET' && w.has(u.pathname, 'errornotifications')) {
         return { status: 200, body: JSON.stringify(w.errorLog || fixture('errornotifications.json')) };
       }
-      if (req.method === 'GET' && u.pathname === `/api/v2/devices/${w.deviceId}/report/`) {
+      if (req.method === 'GET' && w.has(u.pathname, 'report')) {
         w.reportCalls = (w.reportCalls || 0) + 1;
         return { status: 200, body: JSON.stringify(w.report || fixture('report-day.json')).split(DEVICE_ID).join(w.deviceId) };
       }

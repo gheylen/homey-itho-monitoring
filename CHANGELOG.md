@@ -2,6 +2,10 @@
 
 The same entries as `.homeychangelog.json`, which the Homey App Store shows.
 
+## 1.0.3
+
+Now also in German, French and Spanish. The heat pump is back sooner after an internet outage, messages say better what to do, and login problems and faults are reported more reliably.
+
 ## 1.0.2
 
 First release in the Homey App Store: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults of your heat pump, with Flow cards and three dashboard widgets.

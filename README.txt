@@ -1,3 +1,3 @@
-See your Itho Daalderop WPU heat pump in Homey. This unofficial app reads it through Itho's resident monitoring portal, with your portal login, and never changes a setting. You get the room, outdoor, tank and ground loop temperatures, the mode, the compressor, the water pressure and the backup heater, plus hot water use, electricity per mode for Homey Energy, a 12-month efficiency estimate and Itho's latest fault.
+See at home how your Itho Daalderop heat pump is doing, and with a Flow get a warning when the hot water turns cold, the water pressure drops or a fault is logged. The app reads it through Itho's portal for residents with your own login, and never changes a setting.
 
-Flow cards react to a new mode or temperature, a logged fault, low water pressure, a backup heater start or hot water running low, and three dashboard widgets give an overview. Tested with a WPU 5G; values lag five to ten minutes. The app is not affiliated with Itho Daalderop.
+Tested with a WPU 5G; the values are five to ten minutes old. This is an unofficial, independent app, not affiliated with Itho Daalderop.

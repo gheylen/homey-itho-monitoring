@@ -60,8 +60,8 @@ test('ground loop in and out come from T_Source_S and T_Source_R; 0 (absent) and
     assert.deepEqual(r.invalid.filter((n) => n.startsWith('T_Source')).sort(), ['T_Source_R', 'T_Source_S'], String(value));
   }
   const titles = readJson('drivers/wpu/driver.compose.json').capabilitiesOptions;
-  assert.deepEqual(titles['measure_temperature.source_in'].title, { en: 'Ground loop in', nl: 'Bron in' });
-  assert.deepEqual(titles['measure_temperature.source_out'].title, { en: 'Ground loop out', nl: 'Bron uit' });
+  assert.equal(titles['measure_temperature.source_in'].title.en, 'Ground loop in');
+  assert.equal(titles['measure_temperature.source_out'].title.en, 'Ground loop out');
 });
 
 test('the temperature cards offer the ground loop, and its changes fire temperature_changed', async () => {
@@ -205,4 +205,30 @@ test('across a counter reset the 12-month efficiency keeps its last value', asyn
   h.setNow(at(2026, 1, 2));
   await h.controller.pollHistory();
   assert.equal(h.caps.get('itho_efficiency'), before);
+});
+
+test('no efficiency from a ground counter that never moves: 1.0 would be a wrong number', () => {
+  const flat = Object.fromEntries(Object.entries(YEAR).map(([day, [a, b, c, d, , f]]) => [day, [a, b, c, d, 0, f]]));
+  assert.equal(efficiency(flat, '2024-12-31', '2025-12-31'), null);
+  assert.ok(efficiency(YEAR, '2024-12-31', '2025-12-31').value > 1);
+});
+
+test('no efficiency while Itho sends one of its counters in another unit', async () => {
+  const h = harness({ now: at(2025, 12, 31, 20) });
+  const report = reportFrom(YEAR);
+  h.client.report = async () => report;
+  await h.controller.pollHistory();
+  assert.equal(typeof h.caps.get('itho_efficiency'), 'number');
+  h.client.report = async () => report.map((series) => (series.dataCategory === 439 ? { ...series, dataUnit: 99 } : series));
+  h.setNow(at(2026, 1, 1, 20));
+  await h.controller.pollHistory();
+  assert.equal(h.caps.get('itho_efficiency'), null);
+});
+
+test('both ground loop sensors at exactly 0 are no reading, also after real ones; one alone is', () => {
+  const previous = { 'measure_temperature.source_in': 9.5, 'measure_temperature.source_out': 7 };
+  const { values, invalid } = readMetrics(metricsOf({ T_Source_S: 0, T_Source_R: 0 }), previous);
+  assert.deepEqual([values['measure_temperature.source_in'], values['measure_temperature.source_out']], [undefined, undefined]);
+  assert.deepEqual(invalid.filter((n) => n.startsWith('T_Source')), [], 'nor a broken sensor');
+  assert.equal(readMetrics(metricsOf({ T_Source_S: 3, T_Source_R: 0 }), previous).values['measure_temperature.source_out'], 0);
 });

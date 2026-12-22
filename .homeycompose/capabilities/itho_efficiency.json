@@ -1,6 +1,12 @@
 {
   "type": "number",
-  "title": { "en": "Efficiency (12 months)", "nl": "Rendement (12 maanden)" },
+  "title": {
+    "en": "Efficiency (12 months)",
+    "nl": "Rendement (12 maanden)",
+    "de": "Effizienz (12 Monate)",
+    "fr": "Rendement (12 mois)",
+    "es": "Rendimiento (12 meses)"
+  },
   "getable": true,
   "setable": false,
   "insights": true,

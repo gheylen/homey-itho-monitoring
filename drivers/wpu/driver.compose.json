@@ -1,7 +1,10 @@
 {
   "name": {
     "en": "Heat pump (WPU)",
-    "nl": "Warmtepomp (WPU)"
+    "nl": "Warmtepomp (WPU)",
+    "de": "Wärmepumpe (WPU)",
+    "fr": "Pompe à chaleur (WPU)",
+    "es": "Bomba de calor (WPU)"
   },
   "class": "heatpump",
   "platforms": [
@@ -37,78 +40,114 @@
     "measure_temperature.room": {
       "title": {
         "en": "Room temperature",
-        "nl": "Kamertemperatuur"
+        "nl": "Kamertemperatuur",
+        "de": "Raumtemperatur",
+        "fr": "Température ambiante",
+        "es": "Temperatura ambiente"
       }
     },
     "measure_temperature.outdoor": {
       "title": {
         "en": "Outdoor temperature",
-        "nl": "Buitentemperatuur"
+        "nl": "Buitentemperatuur",
+        "de": "Außentemperatur",
+        "fr": "Température extérieure",
+        "es": "Temperatura exterior"
       }
     },
     "measure_temperature.tank_top": {
       "title": {
         "en": "Tank top",
-        "nl": "Boiler boven"
+        "nl": "Boiler boven",
+        "de": "Speicher oben",
+        "fr": "Haut du ballon",
+        "es": "Depósito arriba"
       }
     },
     "measure_temperature.tank_bottom": {
       "title": {
         "en": "Tank bottom",
-        "nl": "Boiler onder"
+        "nl": "Boiler onder",
+        "de": "Speicher unten",
+        "fr": "Bas du ballon",
+        "es": "Depósito abajo"
       }
     },
     "measure_temperature.source_in": {
       "title": {
         "en": "Ground loop in",
-        "nl": "Bron in"
+        "nl": "Bron in",
+        "de": "Sole Eintritt",
+        "fr": "Captage, entrée PAC",
+        "es": "Entrada de captación"
       }
     },
     "measure_temperature.source_out": {
       "title": {
         "en": "Ground loop out",
-        "nl": "Bron uit"
+        "nl": "Bron uit",
+        "de": "Sole Austritt",
+        "fr": "Captage, sortie PAC",
+        "es": "Salida de captación"
       }
     },
     "meter_power": {
       "title": {
         "en": "Energy total",
-        "nl": "Energie totaal"
+        "nl": "Energie totaal",
+        "de": "Energie gesamt",
+        "fr": "Énergie totale",
+        "es": "Energía total"
       },
       "decimals": 0
     },
     "meter_power.heating": {
       "title": {
         "en": "Energy heating",
-        "nl": "Energie verwarming"
+        "nl": "Energie verwarming",
+        "de": "Energie Heizen",
+        "fr": "Énergie chauffage",
+        "es": "Energía calefacción"
       },
       "decimals": 0
     },
     "meter_power.hot_water": {
       "title": {
         "en": "Energy hot water",
-        "nl": "Energie warm water"
+        "nl": "Energie warm water",
+        "de": "Energie Warmwasser",
+        "fr": "Énergie eau chaude",
+        "es": "Energía agua caliente"
       },
       "decimals": 0
     },
     "meter_power.cooling": {
       "title": {
         "en": "Energy cooling",
-        "nl": "Energie koeling"
+        "nl": "Energie koeling",
+        "de": "Energie Kühlen",
+        "fr": "Énergie refroidissement",
+        "es": "Energía refrigeración"
       },
       "decimals": 0
     },
     "meter_power.standby": {
       "title": {
         "en": "Energy standby",
-        "nl": "Energie stand-by"
+        "nl": "Energie stand-by",
+        "de": "Energie Stand-by",
+        "fr": "Énergie veille",
+        "es": "Energía en espera"
       },
       "decimals": 0
     },
     "alarm_generic": {
       "title": {
         "en": "Heat pump fault",
-        "nl": "Storing warmtepomp"
+        "nl": "Storing warmtepomp",
+        "de": "Störung der Wärmepumpe",
+        "fr": "Défaut de la pompe à chaleur",
+        "es": "Avería de la bomba de calor"
       }
     }
   },
@@ -128,23 +167,38 @@
         "logo": "logo.png",
         "title": {
           "en": "Log in with your Itho Daalderop account",
-          "nl": "Log in met je Itho Daalderop-account"
+          "nl": "Log in met je Itho Daalderop-account",
+          "de": "Melde dich mit deinem Itho-Daalderop-Konto an",
+          "fr": "Connectez-vous avec votre compte Itho Daalderop",
+          "es": "Inicia sesión con tu cuenta de Itho Daalderop"
         },
         "usernameLabel": {
           "en": "E-mail address",
-          "nl": "E-mailadres"
+          "nl": "E-mailadres",
+          "de": "E-Mail-Adresse",
+          "fr": "Adresse e-mail",
+          "es": "Correo electrónico"
         },
         "usernamePlaceholder": {
           "en": "name@example.com",
-          "nl": "naam@example.com"
+          "nl": "naam@example.com",
+          "de": "name@example.com",
+          "fr": "nom@example.com",
+          "es": "nombre@example.com"
         },
         "passwordLabel": {
           "en": "Password",
-          "nl": "Wachtwoord"
+          "nl": "Wachtwoord",
+          "de": "Passwort",
+          "fr": "Mot de passe",
+          "es": "Contraseña"
         },
         "passwordPlaceholder": {
           "en": "Password",
-          "nl": "Wachtwoord"
+          "nl": "Wachtwoord",
+          "de": "Passwort",
+          "fr": "Mot de passe",
+          "es": "Contraseña"
         }
       }
     },
@@ -169,23 +223,38 @@
         "logo": "logo.png",
         "title": {
           "en": "Log in with your Itho Daalderop account",
-          "nl": "Log in met je Itho Daalderop-account"
+          "nl": "Log in met je Itho Daalderop-account",
+          "de": "Melde dich mit deinem Itho-Daalderop-Konto an",
+          "fr": "Connectez-vous avec votre compte Itho Daalderop",
+          "es": "Inicia sesión con tu cuenta de Itho Daalderop"
         },
         "usernameLabel": {
           "en": "E-mail address",
-          "nl": "E-mailadres"
+          "nl": "E-mailadres",
+          "de": "E-Mail-Adresse",
+          "fr": "Adresse e-mail",
+          "es": "Correo electrónico"
         },
         "usernamePlaceholder": {
           "en": "name@example.com",
-          "nl": "naam@example.com"
+          "nl": "naam@example.com",
+          "de": "name@example.com",
+          "fr": "nom@example.com",
+          "es": "nombre@example.com"
         },
         "passwordLabel": {
           "en": "Password",
-          "nl": "Wachtwoord"
+          "nl": "Wachtwoord",
+          "de": "Passwort",
+          "fr": "Mot de passe",
+          "es": "Contraseña"
         },
         "passwordPlaceholder": {
           "en": "Password",
-          "nl": "Wachtwoord"
+          "nl": "Wachtwoord",
+          "de": "Passwort",
+          "fr": "Mot de passe",
+          "es": "Contraseña"
         }
       }
     }

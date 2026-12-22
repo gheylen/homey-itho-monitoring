@@ -1,7 +1,10 @@
 {
   "name": {
     "en": "Energy by mode",
-    "nl": "Energie per modus"
+    "nl": "Energie per modus",
+    "de": "Energie pro Betriebsart",
+    "fr": "Énergie par mode",
+    "es": "Energía por modo"
   },
   "height": 330,
   "settings": [
@@ -10,11 +13,17 @@
       "type": "autocomplete",
       "title": {
         "en": "Heat pump",
-        "nl": "Warmtepomp"
+        "nl": "Warmtepomp",
+        "de": "Wärmepumpe",
+        "fr": "Pompe à chaleur",
+        "es": "Bomba de calor"
       },
       "hint": {
         "en": "Leave empty when you have one heat pump.",
-        "nl": "Laat leeg als je één warmtepomp hebt."
+        "nl": "Laat leeg als je één warmtepomp hebt.",
+        "de": "Leer lassen, wenn du nur eine Wärmepumpe hast.",
+        "fr": "Laissez vide si vous n'avez qu'une pompe à chaleur.",
+        "es": "Déjalo vacío si tienes una sola bomba de calor."
       }
     },
     {
@@ -22,7 +31,10 @@
       "type": "dropdown",
       "title": {
         "en": "Period",
-        "nl": "Periode"
+        "nl": "Periode",
+        "de": "Zeitraum",
+        "fr": "Période",
+        "es": "Periodo"
       },
       "value": "year",
       "values": [
@@ -30,21 +42,30 @@
           "id": "month",
           "title": {
             "en": "This month, by day",
-            "nl": "Deze maand, per dag"
+            "nl": "Deze maand, per dag",
+            "de": "Dieser Monat, pro Tag",
+            "fr": "Ce mois-ci, par jour",
+            "es": "Este mes, por día"
           }
         },
         {
           "id": "year",
           "title": {
             "en": "Last 12 months, by month",
-            "nl": "Laatste 12 maanden, per maand"
+            "nl": "Laatste 12 maanden, per maand",
+            "de": "Letzte 12 Monate, pro Monat",
+            "fr": "12 derniers mois, par mois",
+            "es": "Últimos 12 meses, por mes"
           }
         },
         {
           "id": "all",
           "title": {
             "en": "All years, by year",
-            "nl": "Alle jaren, per jaar"
+            "nl": "Alle jaren, per jaar",
+            "de": "Alle Jahre, pro Jahr",
+            "fr": "Toutes les années, par an",
+            "es": "Todos los años, por año"
           }
         }
       ]

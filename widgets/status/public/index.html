@@ -7,12 +7,13 @@
       --itho-cooling: #1971C2;
       --itho-standby: #868E96;
     }
+    .homey-dark-mode { --itho-hot-water: #E64980; --itho-cooling: #4DABF7; }
     body { margin: 0; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: var(--homey-su-2); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--homey-su-2); }
     .mode { display: flex; align-items: center; gap: var(--homey-su-2); font-size: var(--homey-font-size-xlarge); font-weight: 600; }
     .dot { width: 14px; height: 14px; border-radius: 50%; background: currentColor; flex: none; }
     .compressor { display: flex; align-items: center; gap: var(--homey-su-1); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
-    .compressor svg { width: 18px; height: 18px; }
+    .compressor svg { width: 18px; height: 18px; flex: none; }
     .compressor.on { color: var(--homey-text-color); }
     .compressor.on svg { animation: spin 2s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -26,14 +27,16 @@
     .list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--homey-su-3); }
     .item .k { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
     .item .v { font-size: var(--homey-font-size-large); font-weight: 600; }
-    .item .sub { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); font-weight: 400; }
+    .item .sub { display: inline-block; color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); font-weight: 400; }
     .age { margin-top: var(--homey-su-3); color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); }
     .msg { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); padding: var(--homey-su-4) 0; text-align: center; }
     .skel i { display: block; height: 14px; margin: 12px 0; border-radius: 7px; background: rgba(128, 128, 128, 0.18); animation: pulse 1.4s ease-in-out infinite; }
     .skel i:nth-child(2) { width: 70%; }
     .skel i:nth-child(3) { width: 45%; }
     @keyframes pulse { 50% { opacity: 0.4; } }
-    .stale > :not(.age) { opacity: 0.45; }
+    @media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+    .stale { --homey-text-color: var(--homey-text-color-light); color: var(--homey-text-color-light); }
+    .stale .mode { color: var(--homey-text-color-light) !important; }
     .hidden { display: none; }
   </style>
 </head>
@@ -92,7 +95,7 @@
       // The tank colours come with the data (lib/widgets.js tankShade): an opaque fill
       // that follows the temperature, and text that keeps at least 4.5:1 on it.
       function darkTheme() {
-        var bg = getComputedStyle(document.documentElement).getPropertyValue('--homey-background-color').trim();
+        var bg = getComputedStyle(document.body).getPropertyValue('--homey-background-color').trim();
         var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg);
         if (m) return (parseInt(m[1], 16) + parseInt(m[2], 16) + parseInt(m[3], 16)) / 3 < 128;
         return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -118,7 +121,7 @@
         if (!shown) return;
         // values of unknown age count as old
         $('main').classList.toggle('stale', typeof d.dataAt !== 'number' || Date.now() - d.dataAt > STALE_MS);
-        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' · ');
+        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' ');
       }
       function message(text) {
         $('skel').classList.add('hidden');
@@ -151,22 +154,36 @@
 
         $('roomK').textContent = t('room');
         $('room').textContent = temp(d.room);
-        $('setpoint').textContent = typeof d.setpoint === 'number' ? '/ ' + temp(d.setpoint) : '';
-        $('setpoint').title = t('setpoint');
+        $('setpoint').textContent = typeof d.setpoint === 'number' ? t('setpoint') + ' ' + temp(d.setpoint) : '';
         $('outdoorK').textContent = t('outdoor');
         $('outdoor').textContent = temp(d.outdoor);
       }
+      // the text wraps differently per language, width and text size
+      var height = 0;
+      function fitHeight() {
+        var bottom = Math.max.apply(null, [].map.call(document.body.children, function (e) { return e.getBoundingClientRect().bottom; }));
+        var needed = Math.ceil(bottom + window.scrollY + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0));
+        if (needed <= 0 || needed === height) return;
+        height = needed;
+        if (readied) Homey.setHeight(height);
+      }
       function load() {
         return Homey.api('GET', '/?device=' + encodeURIComponent(deviceId))
-          .then(function (d) { render(d); showAge(d); })
+          .then(function (d) { render(d); showAge(d); fitHeight(); })
           .catch(function () { if (!last) message(t('error')); })
-          .then(function () { if (!readied) { readied = true; Homey.ready(); } });
+          .then(function () {
+            if (readied) return;
+            fitHeight();
+            readied = true;
+            Homey.ready(height ? { height: height } : undefined);
+          });
       }
       $('skel').setAttribute('aria-label', t('loading'));
       load();
       setInterval(load, 60 * 1000);
       // keep "x min ago" current between loads
-      setInterval(function () { showAge(last); }, 15 * 1000);
+      setInterval(function () { showAge(last); fitHeight(); }, 15 * 1000);
+      window.addEventListener('resize', fitHeight);
     }
   </script>
 </body>

@@ -1,11 +1,29 @@
 {
   "type": "boolean",
-  "title": { "en": "Backup heater", "nl": "Elektrische bijverwarming" },
+  "title": {
+    "en": "Backup heater",
+    "nl": "Elektrische bijverwarming",
+    "de": "Heizstab",
+    "fr": "Appoint électrique",
+    "es": "Resistencia de apoyo"
+  },
   "getable": true,
   "setable": false,
   "insights": true,
-  "insightsTitleTrue": { "en": "Backup heater on", "nl": "Bijverwarming aan" },
-  "insightsTitleFalse": { "en": "Backup heater off", "nl": "Bijverwarming uit" },
+  "insightsTitleTrue": {
+    "en": "Backup heater on",
+    "nl": "Bijverwarming aan",
+    "de": "Heizstab an",
+    "fr": "Appoint électrique activé",
+    "es": "Resistencia de apoyo encendida"
+  },
+  "insightsTitleFalse": {
+    "en": "Backup heater off",
+    "nl": "Bijverwarming uit",
+    "de": "Heizstab aus",
+    "fr": "Appoint électrique désactivé",
+    "es": "Resistencia de apoyo apagada"
+  },
   "uiComponent": "sensor",
   "uiState": false,
   "icon": "/assets/capabilities/heater.svg"

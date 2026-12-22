@@ -228,3 +228,16 @@ test('the password goes to Itho\'s own B2C tenant only, not to another tenant on
   await assert.rejects(page.run, (err) => err.code === 'login_unsupported' && err.step === 'selfasserted' && /other-tenant\.b2clogin\.com/.test(err.message));
   assert.deepEqual(posted, []);
 });
+
+test('an authorization code is not carried to another host by a redirect', async () => {
+  const asked = [];
+  const { run } = await login('redirect', {
+    transport: (world) => async (req) => {
+      asked.push(new URL(req.url).host);
+      const res = await world.transport(req);
+      return req.url.includes('/confirmed') ? { ...res, headers: { location: res.headers.location.replace('services.climateforlife.nl', '192.168.1.10') } } : res;
+    },
+  });
+  await assert.rejects(run, /refusing a redirect to 192\.168\.1\.10/);
+  assert.ok(!asked.includes('192.168.1.10'));
+});

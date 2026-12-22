@@ -637,7 +637,7 @@ test('removing the last heat pump forgets the e-mail address, password and sessi
   assert.equal(h.core.status().account, null);
 });
 
-test('the Flow action "read the values now" polls at most once per 2 minutes, and never during a back-off', async () => {
+test('the Flow action "read the values now" polls at most once per 2 minutes, also during a back-off', async () => {
   const h = await paired();
   const requests = () => h.world.calls.filter((r) => r.url.includes('/latestmetrics')).length;
   h.core.attach(DEVICE_ID, LISTENER);
@@ -653,9 +653,12 @@ test('the Flow action "read the values now" polls at most once per 2 minutes, an
   h.advance(3 * MIN);
   await assert.rejects(h.core.refreshMetrics(), { code: 'http_error' });
   assert.equal(requests(), calls + 2);
-  h.advance(3 * MIN);
   await assert.rejects(h.core.refreshMetrics(), { code: 'http_error' });
-  assert.equal(requests(), calls + 2, 'no request while the poll backs off');
+  assert.equal(requests(), calls + 2, 'the failure of a moment ago is the answer');
+  h.world.fail500 = false;
+  h.advance(3 * MIN);
+  await h.core.refreshMetrics();
+  assert.equal(requests(), calls + 3, 'Itho works again, so do the values');
 });
 
 test('an HTML page with HTTP 200 does not prove the session works: the login back-off stays until Itho answers', async () => {
@@ -719,4 +722,98 @@ test('deleting the last heat pump while Itho refuses its request reports no expi
   await assert.rejects(h.core.sessions.afterRefusal(refused), { code: 'login_failed' });
   assert.deepEqual(expired, []);
   assert.equal(h.core.sessions.expired, false);
+});
+
+test('one login that Itho refuses for several kinds of request counts once, and another kind that works does not reset it', async () => {
+  const h = await paired();
+  const { sessions } = h.core;
+  const session = { ...sessions.session, origin: 'login' };
+  for (const what of ['latestmetrics', 'errornotifications', 'report', 'report']) sessions.refusedAfterLogin(session, what);
+  assert.equal(h.store.value('loginBackoff').failures, 1);
+  sessions.accepted('latestmetrics');
+  sessions.accepted('errornotifications');
+  assert.equal(h.store.value('loginBackoff').failures, 1, 'the report is still refused');
+  sessions.accepted('report');
+  assert.equal(h.store.value('loginBackoff').failures, 0);
+});
+
+test('a renewed session Itho refuses is a passing error, not a refused login', async () => {
+  const h = await paired();
+  h.advance(6 * MIN); // a session younger than 5 minutes is not renewed
+  h.world.refuseRenewed = true;
+  h.world.force401 = 1;
+  await assert.rejects(h.core.client.latestMetrics(DEVICE_ID), (err) => err.code === 'http_error' && err.status === 401 && err.transient === true);
+  assert.equal(h.store.value('loginBackoff'), null);
+  assert.equal(h.core.loginExpired, false);
+});
+
+test('a repair while the app logs in by itself, or waits to renew, wins; and it ends the wait after failed logins', async () => {
+  for (const [mode, step] of [['ok', '/sso/initiate'], ['wrong-password', '/sso/initiate'], ['ok', CONFIG_URL]]) {
+    const h = await paired({ worldOpts: { renewMode: 'reject' } });
+    h.advance(61 * MIN);
+    h.store.put('loginBackoff', { nextAt: 0, failures: 3, refused: false });
+    const { sessions } = h.core;
+    const repaired = { ...sessions.session, state: '11111111-1111-4111-8111-111111111111', expiresAt: h.now() + 60 * MIN };
+    const { ensure } = sessions.config;
+    let replaced = false;
+    const repair = () => {
+      if (!replaced) sessions.replace(repaired, h.world.credentials());
+      replaced = true;
+    };
+    if (step === CONFIG_URL) {
+      sessions.config = {
+        ensure: async () => {
+          const config = await ensure.call(h.core.config);
+          repair();
+          return config;
+        },
+      };
+    } else {
+      const { login } = sessions;
+      sessions.login = async (...args) => {
+        h.world.loginMode = mode;
+        try {
+          return await login(...args);
+        } finally {
+          repair();
+        }
+      };
+    }
+    const session = await sessions.renew();
+    assert.equal(session.state, repaired.state, `${mode} ${step}`);
+    assert.equal(sessions.session.state, repaired.state);
+    assert.deepEqual([sessions.expired, h.store.value('loginBackoff')], [false, null]);
+  }
+});
+
+test('a refused request reads the portal configuration again, so a new key is used', async () => {
+  const h = await paired();
+  h.advance(20 * MIN);
+  h.world.force401 = 1;
+  h.world.calls.length = 0;
+  await h.core.client.latestMetrics(DEVICE_ID);
+  assert.equal(h.world.calls.filter(({ url }) => url === CONFIG_URL).length, 1);
+});
+
+test('an odd answer to the password, or a further step to finish, stops the app: the password is not sent again', async () => {
+  for (const mode of ['odd-answer', 'terms']) {
+    const h = await paired({ worldOpts: { renewMode: 'reject' } });
+    h.advance(61 * MIN);
+    h.world.loginMode = mode;
+    const sent = h.world.selfAssertedCalls;
+    await assert.rejects(h.core.client.latestMetrics(DEVICE_ID), mode);
+    assert.deepEqual([h.core.loginExpired, h.world.selfAssertedCalls], [true, sent + 1], mode);
+    h.advance(6 * 60 * MIN);
+    await assert.rejects(h.core.client.latestMetrics(DEVICE_ID), { code: 'login_expired' });
+    assert.equal(h.world.selfAssertedCalls, sent + 1, mode);
+  }
+});
+
+test('an expired session is never used when its renewal fails; one that still runs is', async () => {
+  const h = await paired({ worldOpts: { renewMode: 'error500' } });
+  h.world.loginMode = 'initiate-503';
+  h.advance(55 * MIN);
+  assert.ok(await h.core.sessions.ensureFresh());
+  h.advance(10 * MIN);
+  await assert.rejects(h.core.sessions.ensureFresh());
 });

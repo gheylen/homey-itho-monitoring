@@ -60,7 +60,7 @@ test('a pairing name: the whole model without a code, no empty type, no second I
   assert.deepEqual(names([['WPU', 'WPU 5G - 1']]), ['Itho WPU 5G'], 'no second type');
   assert.deepEqual(names([['WPU', '5G - 1'], ['WPU', 'Itho WPU 5G']]), ['Itho WPU 5G (1)', 'Itho WPU 5G (2)'], 'the same name after building it is a collision');
   assert.deepEqual(names([['WPU', '']]), ['Itho heat pump']);
-  assert.deepEqual(names([['WPU', '']], nl), ['Itho warmtepomp']);
+  assert.deepEqual(names([['WPU', '']], nl), ['Itho-warmtepomp']);
   assert.deepEqual(names([['WPU', ''], ['', '']]), ['Itho heat pump (1)', 'Itho heat pump (2)']);
 });
 

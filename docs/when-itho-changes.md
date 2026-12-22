@@ -12,13 +12,13 @@ Every name the app depends on is in one file, `lib/contract.js`:
 - the B2C sign-in page's markers and form fields, and the SSO paths;
 - the fault log's description pattern (`<code> - <text>`).
 
-The app checks Itho's answers against it at every poll, history refresh, fault check, login and session renewal. What does not match becomes a data problem (`lib/problems.js`), `area: what`, such as `live: metric T_BoilTop is missing`; a live value counts once it has given no usable value for an hour since its last usable value (a value the heat pump still shows at a restart counts as usable then). Some problems need no answer from Itho to be noticed: no new values for over an hour, the fault log not checked for 6 hours, no history step for 24 hours, and Itho refusing the session from a fresh login. A problem with a known meaning has a key in `lib/problems.js` and a text in both locales (`problems.<key>`), for the Flow token and the status page; any other is shown as an unexpected answer with its English detail. The status page and **Copy diagnostics** list the current problems, and the trigger **Itho data problem** fires once for each problem that has lasted an hour. A user's diagnostics are usually the first report.
+The app checks Itho's answers against it at every poll, history refresh, fault check, login and session renewal. What does not match becomes a data problem (`lib/problems.js`), `area: what`, such as `live: metric T_BoilTop is missing`; a live value counts once it has given no usable value for an hour since its last usable value (a value the heat pump still shows at a restart counts as usable then). Some problems need no answer from Itho to be noticed: no new values for over an hour, the fault log not checked for 6 hours, no history step for 24 hours, and Itho refusing the session from a fresh login. A problem with a known meaning has a key in `lib/problems.js` and a text in every locale (`problems.<key>`), for the Flow token and the status page; any other is shown as an unexpected answer with its English detail. The status page and **Copy diagnostics** list the current problems, and the trigger **A data problem occurred** starts once for each problem that has lasted an hour. A user's diagnostics are usually the first report.
 
 `test/contract.test.js` keeps the names in that one file: it fails when a metric name, a report category id, or an Itho host or path from the contract appears in the code of another file in `lib/` (comments may name them).
 
 ## 2. Look at what Itho serves now
 
-On a PC with Node 18 or later, in a clone of this repository:
+On a PC with Node 22 or later, in a clone of this repository:
 
 ```sh
 npm run probe -- ~/itho-snapshot
@@ -64,7 +64,7 @@ When anything secret is still in it, the probe stops and writes nothing. Read th
 2. Replace the matching file in `test/fixtures/` with the anonymised snapshot, and check it for personal data once more.
 3. If the shape itself changed (not just a name), change the parser in `lib/` and add a test with the new fixture.
 4. Run `npm run check`. It must pass: lint, every test, and `homey app validate --level publish`.
-5. Bump the version and add a line to `.homeychangelog.json` in English and Dutch, then publish.
+5. Bump the version and add a line to `.homeychangelog.json` in every language of the app, then publish.
 
 When the update reaches the users' Homeys, the check passes again and the problem is over (the app logs it).
 

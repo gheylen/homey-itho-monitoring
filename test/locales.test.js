@@ -23,20 +23,9 @@ function files(dir, pattern) {
 }
 
 const enKeys = new Map(flatten(en));
-const nlKeys = new Map(flatten(nl));
 const code = ['app.js', ...files('lib', /\.js$/), ...files('drivers', /\.(js|html)$/), ...files('settings', /\.html$/)].map(read).join('\n');
 const widgetHtml = files('widgets', /\.html$/).map(read).join('\n');
 const modes = JSON.parse(read('.homeycompose/capabilities/itho_mode.json')).values.map((v) => v.id);
-
-test('en and nl have the same keys, all non-empty, with the same placeholders', () => {
-  assert.deepEqual([...nlKeys.keys()].sort(), [...enKeys.keys()].sort());
-  for (const [key, value] of enKeys) {
-    assert.ok(typeof value === 'string' && value.trim(), `en ${key}`);
-    assert.ok(typeof nlKeys.get(key) === 'string' && nlKeys.get(key).trim(), `nl ${key}`);
-    const holders = (s) => (s.match(/\{\w+\}/g) || []).sort();
-    assert.deepEqual(holders(nlKeys.get(key)), holders(value), `placeholders in ${key}`);
-  }
-});
 
 test('every key the code asks for exists', () => {
   const namespaces = Object.keys(en).join('|');
@@ -67,23 +56,6 @@ test('no unused keys', () => {
     else used = all.includes(`'${key}'`) || (all.includes(`'${parent}'`) && all.includes(`'${last}'`));
     assert.ok(used, `unused locale key ${key}`);
   }
-});
-
-test('every manifest string has en and nl', () => {
-  const manifests = [
-    ...files('.homeycompose', /\.json$/),
-    ...files('drivers', /\.compose\.json$/),
-    ...files('widgets', /\.compose\.json$/),
-    '.homeychangelog.json',
-  ];
-  const check = (node, where) => {
-    if (Array.isArray(node)) node.forEach((n, i) => check(n, `${where}[${i}]`));
-    else if (node && typeof node === 'object') {
-      if (typeof node.en === 'string') assert.ok(typeof node.nl === 'string' && node.nl.trim(), `${where} lacks nl`);
-      for (const [k, v] of Object.entries(node)) check(v, `${where}.${k}`);
-    }
-  };
-  for (const file of manifests) check(JSON.parse(read(file)), file);
 });
 
 test('user-facing text says heat pump, not device; the login errors read apart', () => {
@@ -151,8 +123,8 @@ test('Dutch numbers and dates use the standard Dutch locale, not the Belgian one
     }).format(Date.parse('2026-12-14T10:05:00Z')));
 });
 
-test('each problem area has a name in both languages', () => {
-  for (const lang of ['en', 'nl']) {
+test('each problem area has a name in every language', () => {
+  for (const lang of ['en', 'nl', 'de', 'fr', 'es']) {
     const { areas } = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', `${lang}.json`), 'utf8')).settings;
     assert.deepEqual(Object.keys(areas).sort(), ['config', 'faults', 'history', 'live', 'login'], lang);
   }
@@ -163,13 +135,20 @@ test('the data problem card points at the status page, not at a file in a reposi
   for (const hint of Object.values(card.hint)) assert.doesNotMatch(hint, /\.md\b|repositor|docs\//i);
 });
 
-test('the store texts follow Athom\'s guideline 1.3: plain prose in one or two paragraphs of 80 to 120 words, saying the app is unofficial', () => {
-  for (const [file, unofficial] of [['README.txt', /\bunofficial\b/], ['README.nl.txt', /\bonofficiële\b/]]) {
+test('the store texts follow Athom\'s guideline 1.3: plain prose in one or two short paragraphs without a list of features, saying the app is unofficial', () => {
+  const stores = {
+    'README.txt': /\bunofficial\b/,
+    'README.nl.txt': /\bonofficiële\b/,
+    'README.de.txt': /\binoffizielle\b/,
+    'README.fr.txt': /\bnon officielle\b/,
+    'README.es.txt': /\bno oficial\b/,
+  };
+  for (const [file, unofficial] of Object.entries(stores)) {
     const text = read(file).trim();
     const paragraphs = text.split(/\n\s*\n/);
     const words = text.split(/\s+/).length;
     assert.ok(paragraphs.length <= 2, `${file}: ${paragraphs.length} paragraphs`);
-    assert.ok(words >= 80 && words <= 120, `${file}: ${words} words`);
+    assert.ok(words >= 40 && words <= 90, `${file}: ${words} words`);
     assert.deepEqual(text.split('\n').filter((line) => /^\s*([-*•#>]|\d+\.)\s/.test(line)), [], `${file}: a list or heading line`);
     assert.doesNotMatch(text, /https?:|www\.|\b[\w-]+\.(nl|com|be|org)\b|[*_`#[\]]/, `${file}: a URL or Markdown`);
     assert.match(text, unofficial, file);

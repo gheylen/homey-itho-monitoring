@@ -2,18 +2,27 @@
   "type": "boolean",
   "title": {
     "en": "Compressor",
-    "nl": "Compressor"
+    "nl": "Compressor",
+    "de": "Kompressor",
+    "fr": "Compresseur",
+    "es": "Compresor"
   },
   "getable": true,
   "setable": false,
   "insights": true,
   "insightsTitleTrue": {
     "en": "Compressor started",
-    "nl": "Compressor gestart"
+    "nl": "Compressor gestart",
+    "de": "Kompressor gestartet",
+    "fr": "Compresseur démarré",
+    "es": "Compresor en marcha"
   },
   "insightsTitleFalse": {
     "en": "Compressor stopped",
-    "nl": "Compressor gestopt"
+    "nl": "Compressor gestopt",
+    "de": "Kompressor gestoppt",
+    "fr": "Compresseur arrêté",
+    "es": "Compresor parado"
   },
   "uiComponent": "sensor",
   "icon": "/assets/capabilities/compressor.svg",

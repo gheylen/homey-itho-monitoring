@@ -2,7 +2,10 @@
   "type": "number",
   "title": {
     "en": "Room setpoint",
-    "nl": "Ingestelde temperatuur"
+    "nl": "Ingestelde temperatuur",
+    "de": "Solltemperatur Raum",
+    "fr": "Consigne de température ambiante",
+    "es": "Temperatura ambiente deseada"
   },
   "getable": true,
   "setable": false,
@@ -10,7 +13,10 @@
   "uiComponent": "sensor",
   "units": {
     "en": "°C",
-    "nl": "°C"
+    "nl": "°C",
+    "de": "°C",
+    "fr": "°C",
+    "es": "°C"
   },
   "decimals": 1,
   "chartType": "stepLine",

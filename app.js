@@ -80,8 +80,8 @@ class IthoMonitoringApp extends Homey.App {
 
     // Itho serves data the app does not expect, for an hour now (lib/problems.js): once per problem.
     const dataProblemCard = this.homey.flow.getTriggerCard('data_problem');
-    this.core.on('data_problem', (what) => {
-      dataProblemCard.trigger({ what }).catch((err) => this.error(this.core.redact(err.message)));
+    this.core.on('data_problem', (what, scope) => {
+      dataProblemCard.trigger({ what: this._named(what, scope) }).catch((err) => this.error(this.core.redact(err.message)));
     });
 
     for (const id of WIDGETS) {
@@ -99,6 +99,13 @@ class IthoMonitoringApp extends Homey.App {
     }
   }
 
+  /** With several heat pumps, the name of the one a problem is about goes in front. */
+  _named(text, scope) {
+    const devices = this._devices();
+    const device = devices.length > 1 && devices.find((d) => d.getData().id === scope);
+    return device ? `${device.getName()}: ${text}` : text;
+  }
+
   _deviceChoices(query) {
     const q = String(query || '').toLowerCase();
     return this._devices()
@@ -109,7 +116,7 @@ class IthoMonitoringApp extends Homey.App {
   /** Data for a dashboard widget (widgets/<id>/api.js). Reads what the app holds; never calls Itho. */
   async widgetData(widget, query = {}) {
     const devices = this._devices();
-    const device = devices.find((d) => d.getData().id === query.device) || (devices.length === 1 ? devices[0] : null);
+    const device = devices.find((d) => d.getData().id === query.device) || (!query.device && devices.length === 1 ? devices[0] : null);
     if (!device || typeof device.widgetSnapshot !== 'function') return { error: devices.length ? 'pick_device' : 'no_device' };
     const snapshot = device.widgetSnapshot();
     if (!snapshot) return { error: 'starting' };
@@ -123,8 +130,9 @@ class IthoMonitoringApp extends Homey.App {
       .map((device) => device.statusSnapshot())
       .filter(Boolean);
     const { core } = this;
+    const status = core ? core.status() : NOT_STARTED;
     return statusReport({
-      app: core ? core.status() : NOT_STARTED,
+      app: { ...status, problems: status.problems.map((p) => ({ ...p, text: this._named(p.text, p.scope) })) },
       heatPumps,
       nowMs: Date.now(),
       timeZone: this.timeZone || 'UTC',

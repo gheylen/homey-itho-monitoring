@@ -13,22 +13,23 @@
   },
   "errors": {
     "login_expired": "Log in again: open the heat pump, Settings, Repair.",
-    "auth_rejected": "Itho refused the request, also after a fresh login. An added heat pump retries by itself; when adding one, try again later.",
-    "http_error": "Itho's portal returned an error. An added heat pump retries by itself; when adding one, try again later.",
-    "network_error": "Itho cannot be reached right now. An added heat pump retries by itself; when adding one, try again later.",
+    "auth_rejected": "Itho refused the request, also after a fresh login.",
+    "http_error": "Itho's portal returned an error.",
+    "network_error": "Itho cannot be reached right now.",
     "config_unavailable": "Itho's portal configuration could not be loaded. Try again later.",
     "no_devices": "No Itho heat pump was found on this account. Log in with the account that shows your heat pump on monitoring.climateforlife.nl.",
-    "device_not_found": "This account does not see every heat pump already added to Homey. The app works with one Itho account: log in with that account.",
+    "device_not_found": "This account does not see every heat pump already added to Homey. Was one replaced or removed? Delete the old one in Homey first. Otherwise log in with the Itho account they belong to.",
     "bad_response": "Itho's portal sent an answer the app does not understand.",
     "unknown": "Something went wrong while reading the heat pump.",
     "bad_credentials": "Itho did not accept this e-mail address and password. Check them, or reset your password on monitoring.climateforlife.nl.",
     "account_locked": "Itho has locked this account for a while after too many attempts. Try again later, or reset your password on monitoring.climateforlife.nl.",
     "login_unsupported": "Itho's login answered in an unexpected way, so the app stopped to protect your account. Log in once on monitoring.climateforlife.nl to finish any pending step, then try again.",
-    "login_failed": "Itho's login cannot be reached right now. An added heat pump retries by itself; when adding one, try again later.",
+    "login_failed": "Logging in to Itho does not work right now.",
     "already_added": "Every heat pump on this account is already added.",
     "login_two_step": "This account asks for two-step verification, which the app cannot do. If Itho asks for it only once, finish it on monitoring.climateforlife.nl and try again.",
     "login_unknown": "Logging in to Itho did not work.",
-    "not_ready": "The app is still starting, or could not start. Try again in a moment; if this stays, restart the app."
+    "not_ready": "The app is still starting, or could not start. Try again in a moment; if this stays, restart the app.",
+    "not_known": "The heat pump has not given this value yet."
   },
   "widgets": {
     "locale": "en-GB",
@@ -117,6 +118,7 @@
     "unavailable": "Unavailable",
     "data_age": "Last data",
     "minutes_ago": "{minutes} min ago",
+    "hours_ago": "{hours} h ago",
     "no_data": "None yet",
     "history": "Energy history",
     "history_done": "{days} days, complete",
@@ -129,6 +131,7 @@
     "copied": "Copied.",
     "copy_failed": "Select the text below and copy it.",
     "diagnostics_hint": "The diagnostics hold no password or token, and the e-mail address is masked. Read them before you share them.",
+    "diagnostics": "Diagnostics",
     "load_failed": "The status could not be loaded. Close this page and open it again.",
     "efficiency": "Efficiency (12 months)",
     "integration": "Itho data",
@@ -158,5 +161,9 @@
     "not_found": "HTTP 404 on {path}",
     "category_missing": "report category {id} ({name}) is missing",
     "category_unit": "report category {id} ({name}) has unit {unit}, expected {expected}"
+  },
+  "next": {
+    "device": "The heat pump tries again by itself.",
+    "pairing": "Try again later."
   }
 }

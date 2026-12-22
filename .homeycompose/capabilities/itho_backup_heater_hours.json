@@ -1,11 +1,23 @@
 {
   "type": "number",
-  "title": { "en": "Backup heater hours", "nl": "Draaiuren bijverwarming" },
+  "title": {
+    "en": "Backup heater hours",
+    "nl": "Draaiuren bijverwarming",
+    "de": "Betriebsstunden Heizstab",
+    "fr": "Heures de marche de l'appoint électrique",
+    "es": "Horas de la resistencia de apoyo"
+  },
   "getable": true,
   "setable": false,
   "insights": true,
   "uiComponent": "sensor",
-  "units": { "en": "h", "nl": "u" },
+  "units": {
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "es": "h"
+  },
   "decimals": 0,
   "icon": "/assets/capabilities/hours.svg"
 }

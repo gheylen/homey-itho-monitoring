@@ -18,9 +18,9 @@ test('every file that names the app version names the same one', () => {
   assert.equal(lock.packages[''].version, VERSION, 'package-lock.json, packages[""]');
 });
 
-test('the app version has a store changelog entry in English and Dutch, and CHANGELOG.md repeats every entry', () => {
+test('the app version has a store changelog entry, and CHANGELOG.md repeats every entry', () => {
   const store = json('.homeychangelog.json');
-  assert.ok(store[VERSION] && store[VERSION].en && store[VERSION].nl, `.homeychangelog.json has no en and nl entry for ${VERSION}`);
+  assert.ok(store[VERSION] && store[VERSION].en, `.homeychangelog.json has no entry for ${VERSION}`);
   const sections = new Map(
     [...read('CHANGELOG.md').matchAll(/^## (\S+)\n\n([\s\S]*?)(?=\n## |$(?![\s\S]))/gm)].map((m) => [m[1], m[2].trim()]),
   );

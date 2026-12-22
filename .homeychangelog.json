@@ -1,18 +1,37 @@
 {
   "0.9.0": {
     "en": "First public version. It shows your Itho Daalderop heat pump in Homey, read-only: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults, with Flow cards and three dashboard widgets.",
-    "nl": "Eerste publieke versie. Ze toont je Itho Daalderop-warmtepomp in Homey, alleen-lezen: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen, met Flow-kaarten en drie dashboardwidgets."
+    "nl": "Eerste publieke versie. Ze toont je Itho Daalderop-warmtepomp in Homey, alleen-lezen: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen, met Flow-kaarten en drie dashboardwidgets.",
+    "de": "Erste öffentliche Version. Sie zeigt deine Itho-Daalderop-Wärmepumpe in Homey, nur lesend: Temperaturen, Betriebsart, Energie pro Betriebsart, eine geschätzte Effizienz über 12 Monate und Störungen, mit Flow-Karten und drei Dashboard-Widgets.",
+    "fr": "Première version publique. Elle affiche votre pompe à chaleur Itho Daalderop dans Homey, en lecture seule : températures, mode, énergie par mode, une estimation du rendement sur 12 mois et défauts, avec des cartes Flow et trois widgets de tableau de bord.",
+    "es": "Primera versión pública. Muestra tu bomba de calor Itho Daalderop en Homey, solo en lectura: temperaturas, modo, energía por modo, una estimación del rendimiento en 12 meses y averías, con tarjetas de Flow y tres widgets para el panel."
   },
   "1.0.0": {
     "en": "Submitted to the Homey App Store, not released.",
-    "nl": "Ingediend bij de Homey App Store, niet uitgebracht."
+    "nl": "Ingediend bij de Homey App Store, niet uitgebracht.",
+    "de": "Beim Homey App Store eingereicht, nicht veröffentlicht.",
+    "fr": "Soumise au Homey App Store, non publiée.",
+    "es": "Enviada a la Homey App Store, no publicada."
   },
   "1.0.1": {
     "en": "Test version only.",
-    "nl": "Alleen als testversie."
+    "nl": "Alleen als testversie.",
+    "de": "Nur Testversion.",
+    "fr": "Version de test uniquement.",
+    "es": "Solo versión de prueba."
   },
   "1.0.2": {
     "en": "First release in the Homey App Store: temperatures, mode, energy per mode, a 12-month efficiency estimate and faults of your heat pump, with Flow cards and three dashboard widgets.",
-    "nl": "Eerste versie in de Homey App Store: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen van je warmtepomp, met Flow-kaarten en drie dashboardwidgets."
+    "nl": "Eerste versie in de Homey App Store: temperaturen, modus, energie per modus, een geschat rendement over 12 maanden en storingen van je warmtepomp, met Flow-kaarten en drie dashboardwidgets.",
+    "de": "Erste Version im Homey App Store: Temperaturen, Betriebsart, Energie pro Betriebsart, eine geschätzte Effizienz über 12 Monate und Störungen deiner Wärmepumpe, mit Flow-Karten und drei Dashboard-Widgets.",
+    "fr": "Première version dans le Homey App Store : températures, mode, énergie par mode, une estimation du rendement sur 12 mois et défauts de votre pompe à chaleur, avec des cartes Flow et trois widgets de tableau de bord.",
+    "es": "Primera versión en la Homey App Store: temperaturas, modo, energía por modo, una estimación del rendimiento en 12 meses y averías de tu bomba de calor, con tarjetas de Flow y tres widgets para el panel."
+  },
+  "1.0.3": {
+    "en": "Now also in German, French and Spanish. The heat pump is back sooner after an internet outage, messages say better what to do, and login problems and faults are reported more reliably.",
+    "nl": "Nu ook in het Duits, Frans en Spaans. De warmtepomp is sneller terug na een internetstoring, meldingen zeggen duidelijker wat je moet doen, en inlogproblemen en storingen worden betrouwbaarder gemeld.",
+    "de": "Jetzt auch auf Deutsch, Französisch und Spanisch. Nach einem Internetausfall ist die Wärmepumpe schneller zurück, Meldungen sagen klarer, was zu tun ist, und Anmeldeprobleme und Störungen werden zuverlässiger gemeldet.",
+    "fr": "Désormais aussi en allemand, en français et en espagnol. La pompe à chaleur revient plus vite après une coupure d'internet, les messages expliquent mieux quoi faire, et les problèmes de connexion et les défauts sont signalés de façon plus fiable.",
+    "es": "Ahora también en alemán, francés y español. La bomba de calor vuelve antes tras un corte de internet, los mensajes explican mejor qué hacer y los problemas de inicio de sesión y las averías se notifican de forma más fiable."
   }
 }

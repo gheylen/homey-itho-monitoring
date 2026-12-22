@@ -3,7 +3,10 @@
     "type": "group",
     "label": {
       "en": "Heat pump",
-      "nl": "Warmtepomp"
+      "nl": "Warmtepomp",
+      "de": "Wärmepumpe",
+      "fr": "Pompe à chaleur",
+      "es": "Bomba de calor"
     },
     "children": [
       {
@@ -11,12 +14,18 @@
         "type": "label",
         "label": {
           "en": "Model",
-          "nl": "Model"
+          "nl": "Model",
+          "de": "Modell",
+          "fr": "Modèle",
+          "es": "Modelo"
         },
         "value": "",
         "hint": {
           "en": "As Itho's portal names it.",
-          "nl": "Zoals het portaal van Itho het noemt."
+          "nl": "Zoals het portaal van Itho het noemt.",
+          "de": "So, wie das Itho-Portal es nennt.",
+          "fr": "Tel que le portail d'Itho le nomme.",
+          "es": "Tal como lo llama el portal de Itho."
         }
       },
       {
@@ -24,7 +33,10 @@
         "type": "label",
         "label": {
           "en": "Type",
-          "nl": "Type"
+          "nl": "Type",
+          "de": "Typ",
+          "fr": "Type",
+          "es": "Tipo"
         },
         "value": ""
       },
@@ -33,12 +45,18 @@
         "type": "label",
         "label": {
           "en": "Serial number",
-          "nl": "Serienummer"
+          "nl": "Serienummer",
+          "de": "Seriennummer",
+          "fr": "Numéro de série",
+          "es": "Número de serie"
         },
         "value": "",
         "hint": {
           "en": "For a service call. It stays in these settings: the app never puts it in a log or in the diagnostics.",
-          "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose."
+          "nl": "Voor een serviceaanvraag. Het blijft in deze instellingen: de app zet het nooit in een log of in de diagnose.",
+          "de": "Für einen Serviceauftrag. Sie bleibt in diesen Einstellungen: Die App schreibt sie nie in ein Protokoll oder in die Diagnose.",
+          "fr": "Pour une demande de dépannage. Il reste dans ces paramètres : l'app ne le met jamais dans un journal ni dans le diagnostic.",
+          "es": "Para cuando llames al servicio técnico. Se queda en estos ajustes: la app nunca lo pone en un registro ni en el diagnóstico."
         }
       },
       {
@@ -46,12 +64,18 @@
         "type": "label",
         "label": {
           "en": "Monitored since",
-          "nl": "Gegevens sinds"
+          "nl": "Gegevens sinds",
+          "de": "Daten seit",
+          "fr": "Données depuis",
+          "es": "Datos desde"
         },
         "value": "",
         "hint": {
           "en": "The first day of Itho's history for this heat pump.",
-          "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp."
+          "nl": "De eerste dag in de geschiedenis van Itho voor deze warmtepomp.",
+          "de": "Der erste Tag im Verlauf von Itho für diese Wärmepumpe.",
+          "fr": "Le premier jour de l'historique d'Itho pour cette pompe à chaleur.",
+          "es": "El primer día del historial de Itho para esta bomba de calor."
         }
       },
       {
@@ -59,12 +83,18 @@
         "type": "label",
         "label": {
           "en": "Latest values from Itho",
-          "nl": "Laatste waarden van Itho"
+          "nl": "Laatste waarden van Itho",
+          "de": "Neueste Werte von Itho",
+          "fr": "Dernières valeurs d'Itho",
+          "es": "Últimos valores de Itho"
         },
         "value": "",
         "hint": {
           "en": "Itho's time of the newest values, updated at most once an hour. The status page shows how old they are now.",
-          "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn."
+          "nl": "Het tijdstip van Itho van de nieuwste waarden, hoogstens één keer per uur bijgewerkt. De statuspagina toont hoe oud ze nu zijn.",
+          "de": "Der Zeitpunkt der neuesten Werte laut Itho, höchstens einmal pro Stunde aktualisiert. Die Statusseite zeigt, wie alt sie jetzt sind.",
+          "fr": "L'heure des valeurs les plus récentes selon Itho, mise à jour au plus une fois par heure. La page d'état indique leur âge actuel.",
+          "es": "La hora de los valores más recientes según Itho, actualizada como máximo una vez por hora. La página de estado muestra su antigüedad actual."
         }
       },
       {
@@ -72,12 +102,18 @@
         "type": "label",
         "label": {
           "en": "Energy history",
-          "nl": "Energiegeschiedenis"
+          "nl": "Energiegeschiedenis",
+          "de": "Energieverlauf",
+          "fr": "Historique d'énergie",
+          "es": "Historial de energía"
         },
         "value": "",
         "hint": {
           "en": "Days of energy history kept on this Homey, and whether the older years are all fetched.",
-          "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn."
+          "nl": "Dagen energiegeschiedenis op deze Homey, en of de oudere jaren allemaal opgehaald zijn.",
+          "de": "Tage des Energieverlaufs auf diesem Homey, und ob die älteren Jahre alle abgerufen sind.",
+          "fr": "Nombre de jours d'historique d'énergie conservés sur ce Homey ; indique aussi si toutes les années plus anciennes ont été récupérées.",
+          "es": "Días de historial de energía guardados en este Homey, y si ya se han obtenido todos los años anteriores."
         }
       }
     ]
@@ -86,7 +122,10 @@
     "type": "group",
     "label": {
       "en": "Hot water alert",
-      "nl": "Warmwatermelding"
+      "nl": "Warmwatermelding",
+      "de": "Warmwassermeldung",
+      "fr": "Alerte d'eau chaude",
+      "es": "Aviso de agua caliente"
     },
     "children": [
       {
@@ -94,11 +133,17 @@
         "type": "number",
         "label": {
           "en": "Alert below",
-          "nl": "Melding onder"
+          "nl": "Melding onder",
+          "de": "Meldung unter",
+          "fr": "Alerte sous",
+          "es": "Avisar por debajo de"
         },
         "hint": {
-          "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
-          "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag."
+          "en": "The tank top temperature below which 'The hot water is too cold' starts, at most once a day. For a message, make a Flow that starts with this card.",
+          "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag. Wil je een bericht, maak dan een Flow die met deze kaart begint.",
+          "de": "Die Temperatur oben im Speicher, unter der „Das Warmwasser ist zu kalt“ startet, höchstens einmal am Tag. Für eine Nachricht erstelle einen Flow, der mit dieser Karte beginnt.",
+          "fr": "La température en haut du ballon sous laquelle « La température de l'eau chaude est trop basse » se déclenche, au plus une fois par jour. Pour recevoir un message, créez un Flow qui commence par cette carte.",
+          "es": "La temperatura en la parte superior del depósito por debajo de la cual se activa «El agua caliente está demasiado fría», como máximo una vez al día. Para recibir un mensaje, crea un Flow que empiece con esta tarjeta."
         },
         "value": 40,
         "min": 20,
@@ -106,7 +151,10 @@
         "step": 0.5,
         "units": {
           "en": "°C",
-          "nl": "°C"
+          "nl": "°C",
+          "de": "°C",
+          "fr": "°C",
+          "es": "°C"
         }
       },
       {
@@ -114,11 +162,17 @@
         "type": "number",
         "label": {
           "en": "Alert from",
-          "nl": "Melding vanaf"
+          "nl": "Melding vanaf",
+          "de": "Meldung ab",
+          "fr": "Alerte à partir de",
+          "es": "Avisar desde"
         },
         "hint": {
           "en": "Hour the alert window starts, in your Homey's time zone.",
-          "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey."
+          "nl": "Uur waarop het meldingsvenster begint, in de tijdzone van je Homey.",
+          "de": "Stunde, in der das Meldungsfenster beginnt, in der Zeitzone deines Homey.",
+          "fr": "Heure de début de la plage d'alerte, dans le fuseau horaire de votre Homey.",
+          "es": "Hora a la que empieza la franja de avisos, en la zona horaria de tu Homey."
         },
         "value": 17,
         "min": 0,
@@ -126,7 +180,10 @@
         "step": 1,
         "units": {
           "en": "h",
-          "nl": "u"
+          "nl": "u",
+          "de": "h",
+          "fr": "h",
+          "es": "h"
         }
       },
       {
@@ -134,11 +191,17 @@
         "type": "number",
         "label": {
           "en": "Alert until",
-          "nl": "Melding tot"
+          "nl": "Melding tot",
+          "de": "Meldung bis",
+          "fr": "Alerte jusqu'à",
+          "es": "Avisar hasta"
         },
         "hint": {
           "en": "Hour it ends: lower than the start runs past midnight, equal turns the alert off.",
-          "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit."
+          "nl": "Uur waarop het eindigt: lager dan het begin loopt over middernacht, gelijk zet de melding uit.",
+          "de": "Stunde, in der es endet: Liegt sie vor dem Beginn, läuft das Fenster über Mitternacht; sind beide gleich, ist die Meldung ausgeschaltet.",
+          "fr": "Heure de fin. Si elle précède l'heure de début, la plage se prolonge après minuit ; si elle est identique, l'alerte est désactivée.",
+          "es": "Hora a la que termina: si es menor que la de inicio, la franja pasa de medianoche; si es igual, el aviso se desactiva."
         },
         "value": 22,
         "min": 0,
@@ -146,7 +209,10 @@
         "step": 1,
         "units": {
           "en": "h",
-          "nl": "u"
+          "nl": "u",
+          "de": "h",
+          "fr": "h",
+          "es": "h"
         }
       }
     ]
@@ -155,7 +221,10 @@
     "type": "group",
     "label": {
       "en": "Water pressure alert",
-      "nl": "Waterdrukmelding"
+      "nl": "Waterdrukmelding",
+      "de": "Wasserdruckmeldung",
+      "fr": "Alerte de pression de l'eau",
+      "es": "Aviso de presión del agua"
     },
     "children": [
       {
@@ -163,11 +232,17 @@
         "type": "number",
         "label": {
           "en": "Alert below",
-          "nl": "Melding onder"
+          "nl": "Melding onder",
+          "de": "Meldung unter",
+          "fr": "Alerte sous",
+          "es": "Avisar por debajo de"
         },
         "hint": {
-          "en": "The heating water pressure below which 'The water pressure dropped below the limit' fires. It fires again only after the pressure rose above this limit plus 0.2 bar.",
-          "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan."
+          "en": "The heating water pressure below which 'The water pressure dropped below the limit' starts. It starts again only after the pressure rose above this limit plus 0.2 bar. For a message, make a Flow that starts with this card.",
+          "nl": "De waterdruk van de verwarming waaronder 'De waterdruk zakte onder de grens' afgaat. Pas als de druk weer boven deze grens plus 0,2 bar kwam, kan hij opnieuw afgaan. Wil je een bericht, maak dan een Flow die met deze kaart begint.",
+          "de": "Der Wasserdruck der Heizung, unter dem „Der Wasserdruck ist unter den Grenzwert gefallen“ startet. Startet erst wieder, nachdem der Druck über diesen Grenzwert plus 0,2 bar gestiegen ist. Für eine Nachricht erstelle einen Flow, der mit dieser Karte beginnt.",
+          "fr": "La pression de l'eau de chauffage sous laquelle « La pression de l'eau est passée sous la limite » se déclenche. Ne se déclenche à nouveau qu'après une remontée de la pression au-dessus de cette limite plus 0,2 bar. Pour recevoir un message, créez un Flow qui commence par cette carte.",
+          "es": "La presión del agua de la calefacción por debajo de la cual se activa «La presión del agua ha bajado del límite». Solo vuelve a activarse cuando la presión ha superado este límite más 0,2 bar. Para recibir un mensaje, crea un Flow que empiece con esta tarjeta."
         },
         "value": 1.0,
         "min": 0.5,
@@ -175,7 +250,10 @@
         "step": 0.1,
         "units": {
           "en": "bar",
-          "nl": "bar"
+          "nl": "bar",
+          "de": "bar",
+          "fr": "bar",
+          "es": "bar"
         }
       }
     ]

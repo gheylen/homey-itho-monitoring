@@ -166,3 +166,73 @@ test('the last fault is at most 200 characters, with its day kept', async () => 
   assert.match(text, /^42 - lange omschrijving/);
   assert.ok(text.endsWith(`, ${formatDay(today, 'en')}`), text);
 });
+
+test('a log in another format changes nothing: the alarm and the last fault stay, and no old fault fires', async () => {
+  const h = harness();
+  await h.controller.pollFaults();
+  const shown = [h.caps.get('alarm_generic'), h.caps.get('itho_last_fault')];
+  const good = h.client.faults;
+  for (const [name, change] of Object.entries({
+    'days under another name': ({ timeStamps, ...rest }) => ({ ...rest, days: timeStamps }),
+    'the code at the end': (e) => ({ ...e, description: e.description.replace(/^(\d+) - (.*)$/, '$2 ($1)') }),
+    'days that are no dates': (e) => ({ ...e, timeStamps: e.timeStamps.map(() => 'gisteren') }),
+  })) {
+    h.client.faults = structuredClone(good).map(change);
+    await h.controller.pollFaults();
+    assert.deepEqual([h.caps.get('alarm_generic'), h.caps.get('itho_last_fault')], shown, name);
+    assert.match(String(h.status.warning), /warnings\.changed/, name);
+  }
+  h.client.faults = good;
+  await h.controller.pollFaults();
+  assert.deepEqual(h.cards(), []);
+  assert.doesNotMatch(String(h.status.warning), /warnings\.changed/);
+});
+
+test('one odd entry among good ones is still a fault to tell', async () => {
+  const h = harness();
+  await h.controller.pollFaults();
+  h.client.faults = [...h.client.faults, { code: null, description: 'Onbekende storing', timeStamps: ['2026-12-14T08:00:00Z'] }];
+  await h.controller.pollFaults();
+  assert.deepEqual(h.cards(), ['fault_logged']);
+});
+
+test('another time zone moves a fault by a day, which is no new fault; and a code never seen has no old days to tell', () => {
+  const seen = { floor: '2026-02-01', codes: { 36: '2026-02-03' } };
+  assert.deepEqual(detectNewFaults(oneFault(['2026-02-04']), seen, 14, '2026-12-14').events, []);
+  assert.equal(detectNewFaults(oneFault(['2026-02-05']), seen, 14, '2026-12-14').events.length, 1);
+  const { seen: next } = detectNewFaults([], seen, 14, '2026-12-14');
+  assert.equal(next.floor, '2026-12-12');
+  assert.equal(detectNewFaults([], next, 14, '2026-12-10').seen.floor, '2026-12-12', 'a clock set back does not lower it');
+  // logged yesterday, but told today
+  assert.equal(detectNewFaults([{ ...oneFault(['2026-12-13'])[0], key: '5' }], next, 14, '2026-12-14').events.length, 1);
+});
+
+test('an empty log after faults leaves the last fault, and the alarm goes by the days already known', async () => {
+  const h = harness({ now: Date.parse('2026-08-19T10:00:00Z') });
+  await h.controller.pollFaults();
+  const last = h.caps.get('itho_last_fault');
+  assert.equal(h.caps.get('alarm_generic'), true);
+  h.client.faults = [];
+  await h.controller.pollFaults();
+  assert.deepEqual([h.caps.get('alarm_generic'), h.caps.get('itho_last_fault')], [true, last]);
+  h.setNow(h.now() + 3 * 86400000);
+  await h.controller.pollFaults();
+  assert.deepEqual([h.caps.get('alarm_generic'), h.caps.get('itho_last_fault')], [false, last]);
+});
+
+test('a fault Homey could not store is told at the next check, once', async () => {
+  const h = harness();
+  await h.controller.pollFaults();
+  h.client.faults = [...h.client.faults, { code: null, description: '99 - Nieuw', timeStamps: ['2026-12-12T23:00:00Z', '2026-12-13T23:00:00Z'] }];
+  const { setStoreValue } = h.adapter;
+  h.adapter.setStoreValue = async () => {
+    throw new Error('no space left');
+  };
+  await assert.rejects(h.controller.pollFaults());
+  assert.deepEqual(h.cards(), []);
+  assert.ok(h.logs.some((line) => /Could not store the fault log/.test(line)));
+  h.adapter.setStoreValue = setStoreValue;
+  await h.controller.pollFaults();
+  await h.controller.pollFaults();
+  assert.deepEqual(h.cards(), ['fault_logged']);
+});

@@ -1,7 +1,10 @@
 {
   "name": {
     "en": "Hot water",
-    "nl": "Warm water"
+    "nl": "Warm water",
+    "de": "Warmwasser",
+    "fr": "Eau chaude",
+    "es": "Agua caliente"
   },
   "height": 270,
   "settings": [
@@ -10,11 +13,17 @@
       "type": "autocomplete",
       "title": {
         "en": "Heat pump",
-        "nl": "Warmtepomp"
+        "nl": "Warmtepomp",
+        "de": "Wärmepumpe",
+        "fr": "Pompe à chaleur",
+        "es": "Bomba de calor"
       },
       "hint": {
         "en": "Leave empty when you have one heat pump.",
-        "nl": "Laat leeg als je één warmtepomp hebt."
+        "nl": "Laat leeg als je één warmtepomp hebt.",
+        "de": "Leer lassen, wenn du nur eine Wärmepumpe hast.",
+        "fr": "Laissez vide si vous n'avez qu'une pompe à chaleur.",
+        "es": "Déjalo vacío si tienes una sola bomba de calor."
       }
     }
   ],

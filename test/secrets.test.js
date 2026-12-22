@@ -164,6 +164,7 @@ test('the stored login is on the redaction list, and the password never sits in 
   await core.login(world.credentials());
   assert.ok(core.secrets().includes(world.password) && core.secrets().includes(world.email));
   assert.equal(core.redact(`user ${world.email} pw ${world.password}`), 'user [redacted] pw [redacted]');
+  assert.equal(core.redact(`user ${world.email.toUpperCase()}`), 'user [redacted]', 'an address that comes back in another case');
   assert.ok(!JSON.stringify(store.get('session')).includes(world.password));
 });
 

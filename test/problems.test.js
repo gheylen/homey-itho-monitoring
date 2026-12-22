@@ -15,7 +15,7 @@ const { IthoError, CODES } = require('../lib/errors');
 const { Problems, problem } = require('../lib/problems');
 const { statusReport } = require('../lib/status');
 const {
-  DEVICE_ID, TZ, harness, ithoWorld, manualTimers, memoryStore, metricsJson, reportOf,
+  DEVICE_ID, TZ, fixture, harness, ithoWorld, manualTimers, memoryStore, metricsJson, reportOf,
 } = require('./helpers');
 
 const MIN = 60 * 1000;
@@ -301,4 +301,109 @@ test('the Itho data problem Flow token and the status page\'s problem lines are 
     'onverwacht antwoord (sso-return: back at the portal without a token)',
   ]);
   assert.match(report.text, /metric T_BoilTop is missing/, 'the diagnostics stay in English, for the issue tracker');
+});
+
+test('a sensor that worked and now sends an exact 0, and a counter that stays lower, are a problem after an hour', async () => {
+  const { h, problems, fired } = watched();
+  await h.poll();
+  const tank = h.caps.get('measure_temperature.tank_top');
+  const heating = h.caps.get('meter_power.heating');
+  h.client.metrics = metricsJson({ T_BoilTop: 0, kWhCH: heating * 0.6 });
+  for (let i = 0; i < 13; i += 1) {
+    h.setNow(h.now() + 5 * MIN);
+    await h.poll();
+  }
+  assert.deepEqual([h.caps.get('measure_temperature.tank_top'), h.caps.get('meter_power.heating')], [tank, heating], 'the last good values stay');
+  assert.deepEqual([problems.list().length, fired.length], [2, 2]);
+  assert.match(String(h.status.warning), /warnings\.unusable/);
+});
+
+test('after a repair every clock starts again: the time without a login is no data problem', async () => {
+  const { h, problems, fired } = watched();
+  await h.poll();
+  await h.controller.pollFaults();
+  await h.controller.pauseForLogin();
+  h.setNow(h.now() + 20 * 60 * MIN);
+  await h.controller.resume();
+  h.client.metrics = without(metricsJson(), ['T_BoilTop']);
+  await h.poll();
+  await h.controller.onMetricsError(Object.assign(new Error('x'), { code: 'network_error' }));
+  assert.deepEqual([problems.list(), fired], [[], []]);
+  h.setNow(h.now() + 61 * MIN);
+  await h.poll();
+  assert.equal(fired.length, 1, 'still missing an hour later');
+  h.controller.stop();
+});
+
+test('a mode, compressor or heater flag that is gone after a restart is a problem an hour later', async () => {
+  const first = watched();
+  await first.h.poll();
+  let again = null;
+  const problems = new Problems({ now: () => again.now() });
+  again = freshAnswers(harness({ from: first.h, problems }));
+  await again.controller.init();
+  again.client.metrics = without(metricsJson(), ['DhwMode', 'ComprCH', 'ElemCH']);
+  for (let i = 0; i < 14; i += 1) {
+    again.setNow(again.now() + 5 * MIN);
+    await again.poll();
+  }
+  again.controller.stop();
+  assert.deepEqual(problems.list().map(({ what }) => what).sort(), ['ComprCH', 'DhwMode', 'ElemCH'].map((name) => `metric ${name} is missing`));
+});
+
+test('one history answer that cannot be read is over with the next good one', async () => {
+  const { h, problems, fired } = watched();
+  let bad = false;
+  h.client.report = async () => (bad ? { error: 'x' } : fixture('report-day.json'));
+  await h.controller.pollHistory();
+  bad = true;
+  h.setNow(h.now() + 2 * MIN);
+  await assert.rejects(h.controller.pollHistory());
+  assert.match(String(h.status.warning), /warnings\.changed/);
+  bad = false;
+  h.setNow(h.now() + 2 * MIN);
+  await h.controller.pollHistory();
+  h.setNow(h.now() + 61 * MIN);
+  problems.check();
+  assert.deepEqual([problems.list(), fired], [[], []]);
+  assert.doesNotMatch(String(h.status.warning), /warnings\.changed/);
+});
+
+test('three days without a login are no stalled history', async () => {
+  const { h, problems } = watched();
+  h.client.report = async () => {
+    throw new Error('network');
+  };
+  await assert.rejects(h.controller.pollHistory());
+  await h.controller.pauseForLogin();
+  h.setNow(h.now() + 3 * 24 * 60 * MIN);
+  await h.controller.resume();
+  await assert.rejects(h.controller.pollHistory());
+  h.controller.stop();
+  assert.deepEqual(problems.list(), []);
+});
+
+test('a heat pump deleted while it becomes available again starts nothing', async () => {
+  const { h } = watched();
+  await h.controller.pauseForLogin();
+  let go;
+  h.adapter.setAvailable = () => new Promise((resolve) => {
+    go = resolve;
+  });
+  const resumed = h.controller.resume();
+  h.controller.stop();
+  go();
+  await resumed;
+  assert.deepEqual([h.controller.faultsPoller.running, h.controller.historyPoller.running], [false, false]);
+});
+
+test('a counter that went backwards gives no invented energy in the widget', async () => {
+  const { h } = watched();
+  h.client.metrics = metricsJson({ kWhCH: 1000 });
+  await h.poll();
+  h.client.metrics = metricsJson({ kWhCH: 612 });
+  await h.poll();
+  assert.equal(h.caps.get('meter_power.heating'), 1000);
+  assert.equal(h.controller.snapshot().values['meter_power.heating'], null);
+  assert.equal(typeof h.controller.snapshot().values['meter_power.hot_water'], 'number');
 });

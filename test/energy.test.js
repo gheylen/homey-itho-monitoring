@@ -213,11 +213,11 @@ test('hot-water runs: start, still running, end', () => {
   s = trackHotWaterRun(s, { mode: 'hot_water', atMs: 100 });
   s = trackHotWaterRun(s, { mode: 'hot_water', atMs: 200 });
   assert.deepEqual(s, {
-    running: true, startedAt: 100, endedAt: null, lastSeenAt: 200,
+    running: true, startedAt: 100, endedAt: null,
   });
   s = trackHotWaterRun(s, { mode: 'standby', atMs: 300 });
   assert.deepEqual(s, {
-    running: false, startedAt: 100, endedAt: 300, lastSeenAt: 200,
+    running: false, startedAt: 100, endedAt: 300,
   });
 });
 
@@ -259,6 +259,8 @@ test('widget payloads from a snapshot', () => {
   const energy = widgetPayload('energy', snap, { period: 'month', nowMs: NOW });
   assert.equal(energy.period, 'month');
   assert.deepEqual(energy.buckets.find((b) => b.key === '2026-12-14').values, [6, 3, 0, 0]);
+  const old = widgetPayload('energy', { ...snap, dataAt: NOW - 24 * 3600e3 }, { period: 'month', nowMs: NOW });
+  assert.notDeepEqual((old.buckets.find((b) => b.key === '2026-12-14') || {}).values, [6, 3, 0, 0], 'counters of yesterday are not today\'s energy');
   assert.equal(energy.history.days, 3);
   assert.throws(() => widgetPayload('nope', snap));
 });
@@ -335,4 +337,11 @@ test('the month view counts in UTC days, like the history: the first hours of a 
   });
   assert.equal(energy.today, '2026-11-30');
   assert.deepEqual(energy.buckets.find((b) => b.key === '2026-11-30').values, [8, 2, 0, 1]);
+});
+
+test('only a counter that fell below half was restarted; a stale live value a little lower was not', () => {
+  const steps = (to) => energySteps([
+    { label: '2026-12-13', at: 1, values: [100, 50, 0, 5] }, { label: '2026-12-14', at: 2, values: [to, 50, 0, 5] },
+  ]).filter(({ category }) => category === 0).map(({ kwh, reset }) => [kwh, reset]);
+  assert.deepEqual([steps(97), steps(4)], [[[0, false]], [[4, true]]]);
 });

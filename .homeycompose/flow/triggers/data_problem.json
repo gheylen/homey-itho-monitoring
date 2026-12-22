@@ -2,11 +2,17 @@
   "id": "data_problem",
   "title": {
     "en": "A data problem occurred",
-    "nl": "Er is een gegevensprobleem opgetreden"
+    "nl": "Er is een gegevensprobleem opgetreden",
+    "de": "Ein Datenproblem ist aufgetreten",
+    "fr": "Un problème de données est survenu",
+    "es": "Se ha producido un problema con los datos"
   },
   "hint": {
-    "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",
-    "nl": "Gaat één keer af voor elk probleem dat een uur duurt: Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld ze met Diagnose kopiëren op die pagina."
+    "en": "Starts once for each problem that has lasted an hour. Either no new values come in, often because the internet is down, or Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report the ones that stay with Copy diagnostics from that page.",
+    "nl": "Gaat één keer af voor elk probleem dat een uur duurt. Er komen geen nieuwe waarden binnen, vaak omdat het internet uitligt, of Itho levert iets wat deze app niet verwacht, zoals een waarde die niet meer binnenkomt, een verplaatst adres of een gewijzigde inlogpagina. Alleen het getroffen deel stopt; de rest blijft werken. De statuspagina van de app toont de huidige problemen; meld wat blijft met Diagnose kopiëren op die pagina.",
+    "de": "Startet einmal für jedes Problem, das eine Stunde anhält. Entweder kommen keine neuen Werte an, oft weil das Internet ausgefallen ist, oder Itho liefert etwas, das diese App nicht erwartet, etwa einen Wert, der ausbleibt, eine geänderte Adresse oder eine geänderte Anmeldeseite. Nur der betroffene Teil fällt aus, der Rest funktioniert weiter. Die Statusseite der App zeigt die aktuellen Probleme; melde die, die bleiben, mit „Diagnose kopieren“ auf dieser Seite.",
+    "fr": "Se déclenche une fois pour chaque problème qui dure une heure. Soit aucune nouvelle valeur n'arrive, souvent parce qu'internet est coupé, soit Itho fournit quelque chose que cette app n'attend pas, par exemple une valeur qui n'arrive plus, une adresse déplacée ou une page de connexion modifiée. Seule la partie concernée s'arrête ; le reste continue de fonctionner. La page d'état de l'app affiche les problèmes en cours ; signalez ceux qui persistent avec « Copier le diagnostic » sur cette page.",
+    "es": "Se activa una vez por cada problema que dure ya una hora. O no llegan valores nuevos, a menudo porque no hay internet, o Itho entrega algo que esta app no espera, como un valor que ya no llega, una dirección que ha cambiado o una página de inicio de sesión modificada. Solo se detiene la parte afectada; el resto sigue funcionando. La página de estado de la app muestra los problemas actuales; comunica los que persistan con «Copiar diagnóstico» en esa página."
   },
   "tokens": [
     {
@@ -14,11 +20,17 @@
       "type": "string",
       "title": {
         "en": "What",
-        "nl": "Wat"
+        "nl": "Wat",
+        "de": "Was",
+        "fr": "Problème",
+        "es": "Qué"
       },
       "example": {
         "en": "Live values: metric T_BoilTop is missing",
-        "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt"
+        "nl": "Actuele waarden: meetwaarde T_BoilTop ontbreekt",
+        "de": "Aktuelle Werte: Messwert T_BoilTop fehlt",
+        "fr": "Valeurs actuelles : la mesure T_BoilTop est absente",
+        "es": "Valores actuales: falta la medida T_BoilTop"
       }
     }
   ]

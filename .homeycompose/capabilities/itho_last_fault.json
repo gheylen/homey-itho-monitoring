@@ -1,6 +1,12 @@
 {
   "type": "string",
-  "title": { "en": "Last fault", "nl": "Laatste storing" },
+  "title": {
+    "en": "Last fault",
+    "nl": "Laatste storing",
+    "de": "Letzte Störung",
+    "fr": "Dernier défaut",
+    "es": "Última avería"
+  },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",

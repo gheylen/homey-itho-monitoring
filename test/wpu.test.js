@@ -206,7 +206,7 @@ test('one transient error keeps the device available; the second marks it unavai
   assert.equal(h.status.available, true);
   await assert.rejects(h.poll());
   assert.equal(h.status.available, false);
-  assert.equal(h.status.message, 't:errors.network_error');
+  assert.equal(h.status.message, 't:errors.network_error t:next.device');
   h.client.fail = null;
   await h.poll();
   assert.equal(h.status.available, true);
@@ -430,7 +430,7 @@ test('a refusal by Itho is a failed poll like any other: unavailable after two, 
   assert.equal(h.status.available, true);
   await assert.rejects(h.poll());
   assert.equal(h.status.available, false);
-  assert.equal(h.status.message, 't:errors.auth_rejected');
+  assert.equal(h.status.message, 't:errors.auth_rejected t:next.device');
 });
 
 test('the fault alarm is on while the newest fault day is today or yesterday', async () => {
@@ -666,7 +666,7 @@ test('the read-now Flow action gives up with a clear error when the poll does no
   const deadline = [...h.adapter.timers.pending.values()].find((t) => !t.interval);
   assert.ok(deadline && deadline.ms <= 5 * 60 * 1000, 'a deadline is set');
   deadline.fn();
-  await assert.rejects(asked, { message: 't:errors.network_error' });
+  await assert.rejects(asked, { message: 't:errors.network_error t:next.device' });
 });
 
 test('a device update Homey refuses is logged once and does not stop the poll', async () => {
@@ -684,5 +684,24 @@ test('an unavailable heat pump shows a server message fit to show next to the er
   h.client.fail = new IthoError(CODES.LOGIN_FAILED, 'login page: HTTP 503', { transient: true, detail: 'Onderhoud tot 23:00' });
   await assert.rejects(h.poll());
   await assert.rejects(h.poll());
-  assert.equal(h.status.message, 't:errors.login_failed (Onderhoud tot 23:00)');
+  assert.equal(h.status.message, 't:errors.login_failed t:next.device (Onderhoud tot 23:00)');
+});
+
+test('poller: a start during a run that ends first keeps the delay it asked for', async () => {
+  const timers = manualTimers();
+  let release = null;
+  const p = new Poller({
+    intervalMs: () => 5 * 60 * 1000,
+    timers,
+    run: () => new Promise((resolve) => {
+      release = resolve;
+    }),
+  });
+  p.start(0);
+  const run = p.trigger();
+  p.start(1000);
+  release();
+  await run;
+  assert.deepEqual(timers.delays(), [1000]);
+  p.stop();
 });
