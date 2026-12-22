@@ -28,7 +28,7 @@ A published GitHub release `vX.Y.Z` uploads version X.Y.Z to the Homey App Store
 1. Set the version and the store changelog: `homey app version <patch|minor|major> --changelog.en "…" --changelog.nl "…" --changelog.de "…" --changelog.fr "…" --changelog.es "…"`. It updates `.homeycompose/app.json`, `app.json` and `.homeychangelog.json`.
 2. Set the same version in `package.json` and `package-lock.json`: `npm version <X.Y.Z> --no-git-tag-version`.
 3. Add the English entry to the top of `CHANGELOG.md`. `test/release.test.js` fails until all of these agree.
-4. Commit, push to `main` and wait for CI.
+4. Commit, push to `main` and wait for CI. Then `homey app install` on a real Homey and read the status page: the tests only know a made-up server.
 5. `gh release create vX.Y.Z --title X.Y.Z --notes "<the changelog entry>"`.
 6. In the [Homey Developer Tools](https://tools.developer.homey.app), release the draft to Test and submit it for certification. The workflow's summary links the build.
 
