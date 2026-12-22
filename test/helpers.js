@@ -62,9 +62,9 @@ function sessionPayload({
       state,
       refresh_token: refreshToken,
       application_id: appId,
-      expires_at: new Date(expiresAt).toISOString(),
+      ...(expiresAt === null ? {} : { expires_at: new Date(expiresAt).toISOString() }),
     },
-    exp: Math.floor(expiresAt / 1000),
+    ...(expiresAt === null ? {} : { exp: Math.floor(expiresAt / 1000) }),
     user: { mailaddress: 'resident.person@mailbox.test', role: 'resident' },
     redirect_url: 'https://monitoring.climateforlife.nl/',
   };
@@ -289,7 +289,7 @@ function ithoWorld({
   w.secrets.add(Buffer.from(API_KEY, 'base64').toString('utf8'));
 
   w.issueJwt = () => {
-    const jwt = makeJwt(sessionPayload({ state: w.state, refreshToken: w.refreshToken, expiresAt: w.now() + w.expiresInMs }),
+    const jwt = makeJwt(sessionPayload({ state: w.state, refreshToken: w.refreshToken, expiresAt: w.expiresInMs === null ? null : w.now() + w.expiresInMs }),
       w.rotatedKey ? { privateKey: OTHER_KEYS.privateKey } : {});
     w.secrets.add(jwt);
     return jwt;
@@ -381,7 +381,7 @@ function ithoWorld({
       w.secrets.add(w.state);
       w.secrets.add(w.refreshToken);
       const jwt = w.loginMode === 'forged'
-        ? makeJwt(sessionPayload({ state: w.state, refreshToken: w.refreshToken, expiresAt: w.now() + w.expiresInMs }), { privateKey: OTHER_KEYS.privateKey })
+        ? makeJwt(sessionPayload({ state: w.state, refreshToken: w.refreshToken, expiresAt: w.expiresInMs === null ? null : w.now() + w.expiresInMs }), { privateKey: OTHER_KEYS.privateKey })
         : w.issueJwt();
       w.secrets.add(jwt);
       return { status: 302, headers: { location: `${PORTAL_ORIGIN}/?token=${jwt}` }, body: '' };

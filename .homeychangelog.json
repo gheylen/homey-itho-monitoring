@@ -33,5 +33,12 @@
     "de": "Jetzt auch auf Deutsch, Französisch und Spanisch. Nach einem Internetausfall ist die Wärmepumpe schneller zurück, Meldungen sagen klarer, was zu tun ist, und Anmeldeprobleme und Störungen werden zuverlässiger gemeldet.",
     "fr": "Désormais aussi en allemand, en français et en espagnol. La pompe à chaleur revient plus vite après une coupure d'internet, les messages expliquent mieux quoi faire, et les problèmes de connexion et les défauts sont signalés de façon plus fiable.",
     "es": "Ahora también en alemán, francés y español. La bomba de calor vuelve antes tras un corte de internet, los mensajes explican mejor qué hacer y los problemas de inicio de sesión y las averías se notifican de forma más fiable."
+  },
+  "1.0.4": {
+    "en": "Now also in German, French and Spanish. The heat pump is back sooner after an internet outage, messages say better what to do, and login problems and faults are reported more reliably. Corrects the status page, which could say that logging in fails while it works.",
+    "nl": "Nu ook in het Duits, Frans en Spaans. De warmtepomp is sneller terug na een internetstoring, meldingen zeggen duidelijker wat je moet doen, en inlogproblemen en storingen worden betrouwbaarder gemeld. Verbetert de statuspagina, die kon zeggen dat inloggen niet lukt terwijl het wel werkt.",
+    "de": "Jetzt auch auf Deutsch, Französisch und Spanisch. Nach einem Internetausfall ist die Wärmepumpe schneller zurück, Meldungen sagen klarer, was zu tun ist, und Anmeldeprobleme und Störungen werden zuverlässiger gemeldet. Korrigiert die Statusseite, die melden konnte, dass die Anmeldung nicht funktioniert, obwohl sie funktioniert.",
+    "fr": "Désormais aussi en allemand, en français et en espagnol. La pompe à chaleur revient plus vite après une coupure d'internet, les messages expliquent mieux quoi faire, et les problèmes de connexion et les défauts sont signalés de façon plus fiable. Corrige la page d'état, qui pouvait indiquer un échec de connexion alors que tout fonctionnait.",
+    "es": "Ahora también en alemán, francés y español. La bomba de calor vuelve antes tras un corte de internet, los mensajes explican mejor qué hacer y los problemas de inicio de sesión y las averías se notifican de forma más fiable. Corrige la página de estado, que podía indicar un fallo de inicio de sesión cuando sí funcionaba."
   }
 }

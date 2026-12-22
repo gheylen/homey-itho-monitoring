@@ -460,3 +460,15 @@ test('"Read the values now" fails when Itho answers without values for the heat 
   await timers.runFor(12 * MIN);
   await pumps[1].refresh();
 }));
+
+test('a session without an expiry, as Itho sends it, is a login that works; it fails once a login failed', () => withTwoHeatPumps(async ({ app, world, timers }) => {
+  world.expiresInMs = null;
+  await timers.runFor(2 * 60 * MIN);
+  const { login, expiresAt, nextLoginAt } = app.statusReport();
+  assert.deepEqual([login, expiresAt, nextLoginAt], ['ok', null, null]);
+  world.renewMode = 'reject';
+  world.loginMode = 'page-500';
+  world.force401 = Infinity;
+  await timers.runFor(60 * MIN);
+  assert.equal(app.statusReport().login, 'failing');
+}));

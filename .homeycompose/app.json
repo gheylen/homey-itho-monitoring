@@ -1,6 +1,6 @@
 {
   "id": "com.glennheylen.ithomonitoring",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "compatibility": ">=13.6.0",
   "sdk": 3,
   "runtime": "nodejs",
