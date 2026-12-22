@@ -13,9 +13,9 @@
   },
   "errors": {
     "login_expired": "Log in again: open the heat pump, Settings, Repair.",
-    "auth_rejected": "Itho refused the request, also after a fresh login. The app tries again later.",
-    "http_error": "Itho's portal returned an error. The app tries again later.",
-    "network_error": "Itho cannot be reached right now. The app tries again later.",
+    "auth_rejected": "Itho refused the request, also after a fresh login. An added heat pump retries by itself; when adding one, try again later.",
+    "http_error": "Itho's portal returned an error. An added heat pump retries by itself; when adding one, try again later.",
+    "network_error": "Itho cannot be reached right now. An added heat pump retries by itself; when adding one, try again later.",
     "config_unavailable": "Itho's portal configuration could not be loaded. Try again later.",
     "no_devices": "No Itho heat pump was found on this account. Log in with the account that shows your heat pump on monitoring.climateforlife.nl.",
     "device_not_found": "This account does not see every heat pump already added to Homey. The app works with one Itho account: log in with that account.",
@@ -69,7 +69,9 @@
     "threshold": "Alert below {t}",
     "yesterday": "yesterday",
     "efficiency": "Efficiency {n} (estimate)",
-    "ground_cooling": "Heat into the ground (cooling): {n}"
+    "ground_cooling": "Heat into the ground (cooling): {n}",
+    "mode_unknown": "Mode unknown",
+    "tank_label": "Tank: top {top}, bottom {bottom}"
   },
   "energy": {
     "heating": "Heating",

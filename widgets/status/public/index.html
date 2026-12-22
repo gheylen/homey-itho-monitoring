@@ -116,8 +116,9 @@
         var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
         $('age').classList.toggle('hidden', !shown);
         if (!shown) return;
-        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
-        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+        // values of unknown age count as old
+        $('main').classList.toggle('stale', typeof d.dataAt !== 'number' || Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' · ');
       }
       function message(text) {
         $('skel').classList.add('hidden');
@@ -134,9 +135,9 @@
         $('skel').classList.add('hidden');
         $('main').classList.remove('hidden');
 
-        var mode = d.mode || 'standby';
-        $('mode').style.color = MODE_COLORS[mode] || MODE_COLORS.standby;
-        $('modeText').textContent = Homey.__('mode.' + mode);
+        $('mode').style.color = MODE_COLORS[d.mode] || MODE_COLORS.standby;
+        $('modeText').textContent = d.mode ? Homey.__('mode.' + d.mode) : t('mode_unknown');
+        $('compressor').classList.toggle('hidden', d.compressor === null);
         $('compressor').classList.toggle('on', d.compressor === true);
         $('compressorText').textContent = d.compressor === null ? '' : t(d.compressor ? 'compressor_on' : 'compressor_off');
 
@@ -144,6 +145,7 @@
         $('bottomLbl').textContent = t('tank_bottom');
         $('topVal').textContent = temp(d.tankTop);
         $('bottomVal').textContent = temp(d.tankBottom);
+        $('tankSvg').setAttribute('aria-label', t('tank_label').replace('{top}', temp(d.tankTop)).replace('{bottom}', temp(d.tankBottom)));
         paint('top', d.tankTopShade);
         paint('bottom', d.tankBottomShade);
 

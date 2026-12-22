@@ -31,7 +31,7 @@ A short Dutch summary is at the end: [Nederlands](#nederlands).
 
 ## Installation
 
-Install [Itho Daalderop WPU](https://homey.app/a/com.gheylen.ithomonitoring) from the Homey App Store. Version 1.0.0 is in Athom's review; until it is approved that page is not found, and the [test version](https://homey.app/en-us/app/com.gheylen.ithomonitoring/test/) installs the same 1.0.0.
+Install [Itho Daalderop WPU](https://homey.app/a/com.glennheylen.ithomonitoring) from the Homey App Store. Until Athom has approved the first version that page is not found, and the [test version](https://homey.app/en-us/app/com.glennheylen.ithomonitoring/test/) installs the version in review.
 
 To install from source, use the [Homey CLI](https://apps.developer.homey.app/the-basics/getting-started):
 
@@ -65,7 +65,7 @@ When the login stops working for good, the app stops trying, so it cannot lock y
 
 - the heat pump becomes unavailable with the message "Log in again: open the heat pump, Settings, Repair";
 - one notification appears in Homey's timeline;
-- the **The Itho login expired** Flow card fires once.
+- the **The login expired** Flow card fires once.
 
 To fix it, open the heat pump, open its settings, choose **Repair** and log in again.
 
@@ -117,8 +117,8 @@ Homey adds its standard cards for the main capabilities: *the energy changed*, a
 | Trigger | The backup heater started | token `circuit` (heating or hot water) |
 | Trigger | A temperature changed | argument: which temperature; token `temperature` |
 | Trigger | The tank top dropped below … °C | argument: temperature; token `temperature` |
-| Trigger (app) | The Itho login expired | |
-| Trigger (app) | Itho data problem | token `what` (area and problem in your Homey's language, such as `Live values: metric T_BoilTop is missing`) |
+| Trigger (app) | The login expired | |
+| Trigger (app) | A data problem occurred | token `what` (area and problem in your Homey's language, such as `Live values: metric T_BoilTop is missing`) |
 | Condition | The mode is / is not … | argument: mode |
 | Condition | The compressor is / is not running | |
 | Condition | A temperature is / is not below or above … °C | arguments: which temperature, below or above, temperature |
@@ -149,7 +149,7 @@ The app's settings page is a read-only status page:
 
 ## Widgets
 
-Three dashboard widgets show what the app already holds. They never cause an extra request to Itho, and refresh every minute. Each shows the age of its data and greys out when the data is more than 30 minutes old. Before the first values arrive a widget shows a placeholder, and when there is nothing to show it says why: no heat pump chosen, no history yet, or the login needs repairing.
+Three dashboard widgets show what the app already holds. They never cause an extra request to Itho, and refresh every minute. Each shows the age of its data and greys out when the data is more than 30 minutes old, also right after a restart. Before the first values arrive a widget shows a placeholder, and when there is nothing to show it says why: no heat pump chosen, no history yet, or the login needs repairing.
 
 - **Heat pump**: the mode in its colour, compressor state, a tank with top and bottom temperatures, room against setpoint, outdoor temperature, and the age of the data.
 - **Energy by mode**: stacked bars of electrical kWh for heating, hot water, cooling and standby, with each mode's share. A widget setting picks the period:
@@ -164,7 +164,7 @@ With one heat pump the widgets pick it on their own. With more, choose one in th
 
 The energy history is built in the background after pairing:
 
-- The app reads the daily counters from installation onwards, one year per request, two minutes apart, one request at a time for all heat pumps. After a restart it continues where it stopped. A year whose request fails three times is skipped, and the log says which. Besides the four kWh counters it keeps two ground-loop counters (categories 439 and 440), for the efficiency.
+- The app reads the daily counters from installation onwards, one year per request, two minutes apart, one request at a time for all heat pumps. After a restart it continues where it stopped. A year whose request fails three times while Itho otherwise answers is skipped, and the log says which; an outage never skips a year, and an unexpectedly empty year is asked again. Besides the four kWh counters it keeps two ground-loop counters (categories 439 and 440), for the efficiency.
 - It refreshes the last three days once a day, also while the backfill still runs.
 - When no history step has worked for 24 hours, that is a data problem (area `history`).
 - The history is kept on your Homey with the heat pump.
@@ -200,7 +200,7 @@ Itho's portal API and login page are undocumented, so Itho can change them at an
 | `config` | at start and once a day | config.php is not JSON, lacks a field, or answers 404 | the last good copy on your Homey |
 | `login` | each request | Itho refuses the session from a fresh login | logins wait up to 4 hours (see [Pairing](#pairing)) |
 | `live` | every 5-minute poll, also when it fails | a metric that gave a usable value since the app started, or before a restart, has given none for an hour; no new values from Itho for over an hour, whether Itho answers or not; an answer of unknown shape (the heat pump turns unavailable, as in an outage); a 404 | the other values; a value that stopped keeps its last reading |
-| `history` | each daily refresh, the first year of the backfill, and each failed step | a report category is missing or has another unit; no history step worked for 24 hours; a 404 | the other counters; the efficiency is hidden when one of its counters is unusable, rather than wrong |
+| `history` | each daily refresh, the first year of the backfill, and each failed step | a report category the heat pump reported before is missing, or one has another unit; no history step worked for 24 hours; a 404 | the other counters; the efficiency is hidden when one of its counters is unusable, rather than wrong |
 | `faults` | the hourly fault-log check, and every poll | a description that does not start with `<code> - `; an entry without dates; the fault log not checked for 6 hours; a 404 | the last good fault alarm and last fault |
 
 What happens:
@@ -208,7 +208,7 @@ What happens:
 - the app logs a problem once when it begins and once when it is over;
 - the status page and **Copy diagnostics** list the current problems, with when each began;
 - a changed format of the history or the fault log, and a live value that stopped arriving for an hour, show a warning on the heat pump that names what stopped updating, such as *Itho changed something; not updating: tank temperatures.* A value that still arrives but is unusable for an hour, as from a broken sensor, is named neutrally: *No usable value from Itho for: outdoor temperature.* The heat pump stays available. The warning shares its slot with the warning for stale data, so neither hides the other;
-- the app trigger **Itho data problem** fires once for each problem that has lasted an hour, with the token `what`.
+- the app trigger **A data problem occurred** fires once for each problem that has lasted an hour, with the token `what`.
 
 The problems are kept in memory. After a restart the app finds them again at the next check. A live value that already stopped before the restart counts as usable at the start, so it is a problem an hour later. A successful login or renewal ends the login problems, except a refused fresh session, which ends when Itho accepts a request. Removing a heat pump forgets its problems.
 
@@ -219,7 +219,7 @@ Not a data problem:
 - a wrong password, a locked account and two-step verification;
 - a sensor that is not fitted (an exact 0) and a value your model never reported.
 
-**The Itho login expired** stays a separate trigger: it asks you to act (Repair), and most expiries are not a change at Itho.
+**The login expired** stays a separate trigger: it asks you to act (Repair), and most expiries are not a change at Itho.
 
 How to follow a change in the code, with the read-only probe script, is in [docs/when-itho-changes.md](docs/when-itho-changes.md).
 
@@ -250,7 +250,7 @@ How to follow a change in the code, with the read-only probe script, is in [docs
 - The efficiency is an estimate from Itho's counters, not a measurement of delivered heat (see [Efficiency](#efficiency)).
 - Energy history has daily resolution. The days follow Itho's calendar (UTC), so a day's bar can be an hour or two off your local midnight.
 - One Itho account per Homey: a login during repair, or a pairing that adds a heat pump, replaces it for all heat pumps.
-- Only heat pumps (WPU) are supported, not ventilation units or other Itho products in the same portal. It is tested with a WPU 5G. Other WPU generations pair too, but whether their portal reports the same values is not measured; a value that never arrives shows as a data problem.
+- Only heat pumps (WPU) are supported, not ventilation units or other Itho products in the same portal. It is tested with a WPU 5G. Other WPU generations pair too, but whether their portal reports the same values is not measured; a value your model never reports stays empty, without a data problem.
 
 ## Troubleshooting
 
@@ -268,7 +268,7 @@ How to follow a change in the code, with the read-only probe script, is in [docs
 | "Itho refused the request, also after a fresh login" | Itho refuses the app's requests for a reason other than the password. The app keeps retrying, slowing down to once every 30 minutes, logs in again less often each time, down to once every 4 hours, and recovers by itself. |
 | Warning "No usable value from Itho for: …" | Itho sends a value for it, but not a usable one, for an hour now: often a sensor that broke or came loose. The value keeps its last reading. Check the sensor, or ask your installer. |
 | Warning "Itho changed something; not updating: …" | Itho changed part of its portal. The values named keep their last reading; the rest keeps working. Check the status page for the details, and update the app when a new version follows the change. The warning clears by itself once the check passes. |
-| The trigger "Itho data problem" fired | As above. The `what` token says which part and what is wrong. Please report it with **Copy diagnostics** from the status page. |
+| The trigger "A data problem occurred" fired | As above. The `what` token says which part and what is wrong. Please report it with **Copy diagnostics** from the status page. |
 | Warning "Itho has sent no new values for over an hour" | Itho's portal has no fresh data from the heat pump: check the heat pump's internet connection. The warning clears when new values arrive. |
 | The heat pump is unavailable with a network or portal error | The app keeps retrying, slowing down to once every 30 minutes, and recovers by itself when the portal answers again. |
 | A capability stays empty | Your model does not report that value, or it reports an implausible one. The app logs the metric's name once when this starts. |
@@ -313,6 +313,8 @@ The app is read-only, and it uses the same portal API that the resident portal u
 
 [MIT](LICENSE) © 2026 gheylen
 
+The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: the pictures of the heat pump are Itho Daalderop's and show which device the app supports. The kitchen behind it in the app image is a [CC0 photo from rawpixel](https://www.rawpixel.com/image/5905580/photo-image-light-public-domain-shadow).
+
 ## Nederlands
 
 Een onofficiële Homey-app die je Itho Daalderop warmtepomp (WPU) **alleen uitleest** via het bewonersportaal [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl). De app verandert nooit iets aan de warmtepomp en is niet van, of gesteund door, Itho Daalderop.
@@ -320,7 +322,7 @@ Een onofficiële Homey-app die je Itho Daalderop warmtepomp (WPU) **alleen uitle
 - **Koppelen**: log in met het e-mailadres en wachtwoord van [monitoring.climateforlife.nl](https://monitoring.climateforlife.nl) en kies je warmtepomp. Ze krijgt als naam "Itho", het type en het model, bijvoorbeeld Itho WPU 5G. De app houdt de login zelf actief. Bovenaan haar instellingen staan model, type en serienummer, de eerste dag in de geschiedenis van Itho, het tijdstip van de nieuwste waarden en de energiegeschiedenis.
 - **Login verlopen**: de warmtepomp wordt onbeschikbaar en je krijgt één melding in de tijdlijn. Open de warmtepomp, Instellingen, Repareren, en log opnieuw in. Na een geweigerd wachtwoord probeert de app het niet zelf opnieuw, zodat je account niet geblokkeerd raakt.
 - **Niet ondersteund**: verificatie in twee stappen bij elke login.
-- **Wijzigingen bij Itho**: verandert Itho een deel van het portaal, dan toont de warmtepomp welke waarden niet meer bijgewerkt worden, en houden die hun laatste waarde. De rest blijft werken. De Flow-kaart *Probleem met de gegevens van Itho* laat het je weten zodra een probleem een uur duurt.
+- **Wijzigingen bij Itho**: verandert Itho een deel van het portaal, dan toont de warmtepomp welke waarden niet meer bijgewerkt worden, en houden die hun laatste waarde. De rest blijft werken. De Flow-kaart *Er is een gegevensprobleem opgetreden* laat het je weten zodra een probleem een uur duurt.
 - **Gegevens**:
   - temperaturen (kamer, buiten, boiler boven en onder, bron in en uit);
   - setpoint, modus en compressor;

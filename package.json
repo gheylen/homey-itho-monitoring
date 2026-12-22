@@ -1,6 +1,6 @@
 {
-  "name": "com.gheylen.ithomonitoring",
-  "version": "1.0.0",
+  "name": "com.glennheylen.ithomonitoring",
+  "version": "1.0.1",
   "description": "Unofficial, read-only Homey app for Itho Daalderop heat pumps via Itho's resident monitoring portal",
   "main": "app.js",
   "private": true,

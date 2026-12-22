@@ -98,8 +98,9 @@
         var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
         $('age').classList.toggle('hidden', !shown);
         if (!shown) return;
-        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
-        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+        // values of unknown age count as old
+        $('main').classList.toggle('stale', typeof d.dataAt !== 'number' || Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' · ');
       }
       function message(text) {
         $('skel').classList.add('hidden');
@@ -152,6 +153,7 @@
         $('skel').classList.add('hidden');
         $('main').classList.remove('hidden');
         drawGauge(d);
+        $('gauge').setAttribute('aria-label', t('tank_label').replace('{top}', deg(d.tankTop, 1)).replace('{bottom}', deg(d.tankBottom, 1)));
 
         $('todayK').textContent = t('today');
         var k = d.kwhToday;

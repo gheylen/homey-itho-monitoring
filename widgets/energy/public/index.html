@@ -15,8 +15,9 @@
     svg.chart { width: 100%; height: 170px; display: block; margin-top: var(--homey-su-2); overflow: visible; }
     .axis { fill: var(--homey-text-color-light); font-size: 10px; font-family: inherit; }
     .grid { stroke: var(--homey-text-color-light); stroke-opacity: 0.2; stroke-width: 1; }
-    .bar { cursor: pointer; }
-    .bar.sel rect { stroke: var(--homey-text-color); stroke-width: 1; }
+    .bar { cursor: pointer; outline: none; }
+    .bar:focus-visible .hit { stroke: var(--homey-text-color); stroke-width: 1; }
+    .bar.sel .hit { stroke: var(--homey-text-color); stroke-width: 1; }
     .marker { fill: var(--homey-text-color-light); }
     .current { fill-opacity: 0.75; }
     .detail { min-height: 1.4em; margin-top: var(--homey-su-1); font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
@@ -43,7 +44,7 @@
       <div class="total" id="total"></div>
     </div>
     <svg class="chart" id="chart" viewBox="0 0 320 170"></svg>
-    <div class="detail" id="detail"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
     <div class="legend" id="legend"></div>
     <div class="note hidden" id="extra"></div>
     <div class="note hidden" id="note"></div>
@@ -102,8 +103,9 @@
         var shown = Boolean(d && !d.error) && !$('main').classList.contains('hidden');
         $('age').classList.toggle('hidden', !shown);
         if (!shown) return;
-        $('main').classList.toggle('stale', typeof d.dataAt === 'number' && Date.now() - d.dataAt > STALE_MS);
-        $('age').textContent = (d.available ? '' : t('unavailable') + ' · ') + ageText(d.dataAt);
+        // values of unknown age count as old
+        $('main').classList.toggle('stale', typeof d.dataAt !== 'number' || Date.now() - d.dataAt > STALE_MS);
+        $('age').textContent = [d.available ? '' : t('unavailable'), ageText(d.dataAt)].filter(Boolean).join(' · ');
       }
       function message(text) {
         $('skel').classList.add('hidden');
@@ -145,9 +147,25 @@
             el('rect', { x: x, y: y, width: barW, height: Math.max(h, 0.5), fill: COLORS[c] }, g);
           });
           // an invisible full-height hit area makes small bars easy to tap
-          el('rect', { x: left + i * slot, y: top, width: slot, height: plotH, fill: 'transparent' }, g);
+          el('rect', { class: 'hit', x: left + i * slot, y: top, width: slot, height: plotH, fill: 'transparent' }, g);
           if (b.gap || b.reset) el('circle', { class: 'marker', cx: x + barW / 2, cy: Math.max(4, y - 5), r: 2.4 }, g);
-          g.addEventListener('click', function () { selected = b.key; drawChart(last); showDetail(b); });
+          var name = tip.textContent;
+          g.setAttribute('role', 'button');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-label', name);
+          var pick = function () {
+            selected = b.key;
+            drawChart(last);
+            showDetail(b);
+            fitHeight();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            pick();
+            $('chart').querySelectorAll('.bar')[i].focus();
+          });
           var every = n > 20 ? 5 : 1;
           var dayNum = i + 1;
           if (n <= 20 || dayNum === 1 || dayNum % every === 0) {
@@ -155,6 +173,15 @@
             tx.textContent = label(b.key, false);
           }
         });
+      }
+      // the text under the chart wraps differently per language, width and period
+      var height = 0;
+      function fitHeight() {
+        var bottom = Math.max.apply(null, [].map.call(document.body.children, function (e) { return e.getBoundingClientRect().bottom; }));
+        var needed = Math.ceil(bottom + window.scrollY + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0));
+        if (needed <= 0 || needed === height) return;
+        height = needed;
+        if (readied) Homey.setHeight(height);
       }
       function render(d) {
         last = d;
@@ -201,9 +228,14 @@
       }
       function load() {
         return Homey.api('GET', '/?device=' + encodeURIComponent(deviceId) + '&period=' + encodeURIComponent(period))
-          .then(function (d) { render(d); showAge(d); })
+          .then(function (d) { render(d); showAge(d); fitHeight(); })
           .catch(function () { if (!last) message(t('error')); })
-          .then(function () { if (!readied) { readied = true; Homey.ready(); } });
+          .then(function () {
+            if (readied) return;
+            readied = true;
+            fitHeight();
+            Homey.ready(height ? { height: height } : undefined);
+          });
       }
       $('skel').setAttribute('aria-label', t('loading'));
       load();
@@ -211,7 +243,7 @@
       // keep "x min ago" current between loads
       setInterval(function () { showAge(last); }, 15 * 1000);
       // a new widget width redraws the chart at that width
-      window.addEventListener('resize', function () { if (last && last.buckets && !$('main').classList.contains('hidden')) drawChart(last); });
+      window.addEventListener('resize', function () { if (last && last.buckets && !$('main').classList.contains('hidden')) { drawChart(last); fitHeight(); } });
     }
   </script>
 </body>

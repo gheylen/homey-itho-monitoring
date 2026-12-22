@@ -8,10 +8,10 @@
     :root {
       color-scheme: light dark;
       --bg: #ffffff; --fg: #1d2329; --muted: #5f6b76; --line: #e3e7eb; --card: #f6f8fa;
-      --ok: #2b8a3e; --bad: #c92a2a; --accent: #1F4E79;
+      --ok: #2b8a3e; --bad: #c92a2a; --accent: #1F4E79; --on-accent: #ffffff;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #16191d; --fg: #e8ecef; --muted: #9aa5b1; --line: #2c3238; --card: #1e2227; --ok: #69db7c; --bad: #ff8787; --accent: #74a9d8; }
+      :root { --bg: #16191d; --fg: #e8ecef; --muted: #9aa5b1; --line: #2c3238; --card: #1e2227; --ok: #69db7c; --bad: #ff8787; --accent: #74a9d8; --on-accent: #10202e; }
     }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     h1 { font-size: 20px; margin: 0 0 4px; }
@@ -26,7 +26,7 @@
     ol { list-style: none; margin: 0; padding: 0; }
     ol li { padding: 4px 0; border-bottom: 1px solid var(--line); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
     ol li .at { color: var(--muted); margin-right: 6px; }
-    button { margin-top: 16px; padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font-size: 14px; }
+    button { margin-top: 16px; padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font-size: 14px; }
     textarea { width: 100%; box-sizing: border-box; height: 140px; margin-top: 8px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; }
     .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
     .hidden { display: none; }
@@ -110,7 +110,7 @@
           row(card, t('settings.data_age'), h.dataAgeMinutes === null ? t('settings.no_data') : t('settings.minutes_ago', { minutes: h.dataAgeMinutes }),
             h.dataAgeMinutes !== null && h.dataAgeMinutes > 60 ? 'bad' : '');
           row(card, t('settings.history'), t(h.backfillDone ? 'settings.history_done' : 'settings.history_running', { days: h.historyDays }));
-          row(card, t('settings.efficiency'), typeof h.scop === 'number' ? h.scop.toFixed(1) : t('settings.unknown'));
+          row(card, t('settings.efficiency'), typeof h.scop === 'number' ? h.scop.toLocaleString(t('widgets.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : t('settings.unknown'));
           pumps.appendChild(card);
         });
 

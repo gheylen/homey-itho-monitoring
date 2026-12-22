@@ -1,8 +1,8 @@
 {
   "id": "data_problem",
   "title": {
-    "en": "Itho data problem",
-    "nl": "Probleem met de gegevens van Itho"
+    "en": "A data problem occurred",
+    "nl": "Er is een gegevensprobleem opgetreden"
   },
   "hint": {
     "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",

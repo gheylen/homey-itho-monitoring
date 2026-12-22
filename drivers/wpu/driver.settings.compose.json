@@ -98,7 +98,7 @@
         },
         "hint": {
           "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
-          "nl": "De temperatuur boven in de boiler waaronder 'Warm water is laag' afgaat, hoogstens één keer per dag."
+          "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag."
         },
         "value": 40,
         "min": 20,

@@ -13,9 +13,9 @@
   },
   "errors": {
     "login_expired": "Log opnieuw in: open de warmtepomp, Instellingen, Repareren.",
-    "auth_rejected": "Itho weigerde het verzoek, ook na een verse login. De app probeert het later opnieuw.",
-    "http_error": "Het portaal van Itho gaf een fout. De app probeert het later opnieuw.",
-    "network_error": "Itho is nu niet bereikbaar. De app probeert het later opnieuw.",
+    "auth_rejected": "Itho weigerde het verzoek, ook na een verse login. Een toegevoegde warmtepomp probeert het zelf opnieuw; bij het toevoegen kun je het later nog eens proberen.",
+    "http_error": "Het portaal van Itho gaf een fout. Een toegevoegde warmtepomp probeert het zelf opnieuw; bij het toevoegen kun je het later nog eens proberen.",
+    "network_error": "Itho is nu niet bereikbaar. Een toegevoegde warmtepomp probeert het zelf opnieuw; bij het toevoegen kun je het later nog eens proberen.",
     "config_unavailable": "De configuratie van het Itho-portaal kon niet geladen worden. Probeer het later opnieuw.",
     "no_devices": "Er is geen Itho-warmtepomp gevonden op dit account. Log in met het account waarmee je je warmtepomp ziet op monitoring.climateforlife.nl.",
     "device_not_found": "Dit account ziet niet elke warmtepomp die al in Homey staat. De app werkt met één Itho-account: log in met dat account.",
@@ -69,7 +69,9 @@
     "threshold": "Melding onder {t}",
     "yesterday": "gisteren",
     "efficiency": "Rendement {n} (schatting)",
-    "ground_cooling": "Warmte naar de bodem (koeling): {n}"
+    "ground_cooling": "Warmte naar de bodem (koeling): {n}",
+    "mode_unknown": "Modus onbekend",
+    "tank_label": "Boiler: boven {top}, onder {bottom}"
   },
   "energy": {
     "heating": "Verwarmen",

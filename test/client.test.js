@@ -676,3 +676,47 @@ test('an HTML page with HTTP 200 does not prove the session works: the login bac
   await core.client.latestMetrics(DEVICE_ID);
   assert.equal(store.value('loginBackoff').failures, 0);
 });
+
+test('the Flow action "read the values now" waits for a poll that is already running', async () => {
+  const h = await paired();
+  let release;
+  const latest = h.core.client.latestMetrics.bind(h.core.client);
+  h.core.client.latestMetrics = async (ids) => {
+    await new Promise((resolve) => {
+      release = resolve;
+    });
+    return latest(ids);
+  };
+  let applied = false;
+  h.core.attach(DEVICE_ID, {
+    ...LISTENER,
+    onMetrics: async () => {
+      applied = true;
+    },
+  });
+  const poll = h.core.metricsPoller.trigger();
+  let done = false;
+  const action = h.core.refreshMetrics().then(() => {
+    done = true;
+  });
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(done, false, 'not before the values are in');
+  release();
+  await Promise.all([poll, action]);
+  assert.equal(applied, true);
+  h.core.stop();
+});
+
+test('deleting the last heat pump while Itho refuses its request reports no expired login', async () => {
+  const h = await paired();
+  const expired = [];
+  h.core.on('login_expired', (reason) => expired.push(reason));
+  h.core.attach(DEVICE_ID, LISTENER);
+  const refused = h.core.sessions.session;
+  h.core.remove(DEVICE_ID);
+  await assert.rejects(h.core.sessions.afterRefusal(refused), { code: 'login_failed' });
+  assert.deepEqual(expired, []);
+  assert.equal(h.core.sessions.expired, false);
+});

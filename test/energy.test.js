@@ -70,7 +70,9 @@ test('backfill plan: one year per request walking back, then a daily refresh of 
 });
 
 test('refresh: done for the day only once today\'s point is in', () => {
-  const h = { ...emptyHistory(), backfill: { done: true, nextEnd: 0, windows: 3 }, refreshedOn: '2026-12-13' };
+  const h = {
+    ...emptyHistory(), days: { '2026-12-12': [null, 49, null, null, null, null] }, backfill: { done: true, nextEnd: 0, windows: 3 }, refreshedOn: '2026-12-13',
+  };
   const req = nextHistoryRequest(h, NOW);
   let { history } = applyHistoryResponse(h, req, decodeReport([reportSeries(125, [['2026-12-13', 50]])]), NOW);
   assert.equal(history.refreshedOn, '2026-12-13');

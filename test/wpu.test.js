@@ -49,30 +49,80 @@ test('tank top change fires tank_top_below with previous and current', async () 
   ]);
 });
 
+const MINUTE = 60 * 1000;
+/** An answer whose values are all from `ms`. */
+function metricsAt(ms, overrides = {}) {
+  const json = metricsJson(overrides);
+  for (const m of json.results[DEVICE_ID].metrics) m.timeStamp = ms;
+  return json;
+}
+
 test('hot_water_low fires once per day inside the window', async () => {
   const h = harness({ settings: { hw_low_threshold: 45, hw_window_start: 17, hw_window_end: 22 } });
-  h.client.metrics = metricsJson({ T_BoilTop: 41 });
   h.setNow(zonedTimeToUtc({
     year: 2026, month: 12, day: 14, hour: 16, minute: 50,
   }, TZ));
+  h.client.metrics = metricsAt(h.now() - MINUTE, { T_BoilTop: 41 });
   await h.poll();
   assert.deepEqual(h.cards(), []);
   h.setNow(zonedTimeToUtc({
     year: 2026, month: 12, day: 14, hour: 17, minute: 5,
   }, TZ));
+  h.client.metrics = metricsAt(h.now() - MINUTE, { T_BoilTop: 41 });
   await h.poll();
   assert.deepEqual(h.cards(), ['hot_water_low']);
   assert.deepEqual(h.triggers[0].tokens, { temperature: 41 });
   h.setNow(zonedTimeToUtc({
     year: 2026, month: 12, day: 14, hour: 19,
   }, TZ));
+  h.client.metrics = metricsAt(h.now() - MINUTE, { T_BoilTop: 41 });
   await h.poll();
   assert.deepEqual(h.cards(), ['hot_water_low']);
   h.setNow(zonedTimeToUtc({
     year: 2026, month: 12, day: 15, hour: 17, minute: 30,
   }, TZ));
+  h.client.metrics = metricsAt(h.now() - MINUTE, { T_BoilTop: 41 });
   await h.poll();
   assert.deepEqual(h.cards(), ['hot_water_low', 'hot_water_low']);
+});
+
+test('hot_water_low does not fire on an old tank temperature, and still fires once a fresh one comes in the same window', async () => {
+  const h = harness({
+    settings: { hw_low_threshold: 45, hw_window_start: 17, hw_window_end: 22 },
+    now: zonedTimeToUtc({
+      year: 2026, month: 12, day: 14, hour: 18,
+    }, TZ),
+  });
+  h.client.metrics = metricsAt(h.now() - 9 * 60 * MINUTE, { T_BoilTop: 35 });
+  await h.poll();
+  assert.deepEqual(h.cards(), []);
+  h.client.metrics = metricsAt(h.now() - MINUTE, { T_BoilTop: 35 });
+  await h.poll();
+  assert.deepEqual(h.cards(), ['hot_water_low']);
+});
+
+test('backup heater hours follow a restart of the counters, also while one circuit stays at 0', async () => {
+  const h = harness();
+  const hours = async (heating, hotWater) => {
+    h.client.metrics = metricsJson({ Electrical_Element_Hours: heating, DHW_Electrical_Element_Hours: hotWater });
+    await h.poll();
+    return h.caps.get('itho_backup_heater_hours');
+  };
+  assert.equal(await hours(50, 100), 150);
+  assert.equal(await hours(0, 100), 150, 'a lone 0 is a glitch');
+  assert.equal(await hours(0, 3), 3, 'both restarted');
+  assert.equal(await hours(0, 40), 40);
+});
+
+test('after a restart the widgets and the status page know how old the shown values are, before Itho answers', async () => {
+  const h = harness();
+  const at = h.now() - MINUTE;
+  h.client.metrics = metricsAt(at);
+  await h.poll();
+  const restarted = harness({ from: h });
+  restarted.setNow(at + 2 * 24 * 60 * MINUTE);
+  assert.equal(restarted.controller.snapshot().dataAt, at);
+  assert.equal(restarted.controller.status().dataAt, at);
 });
 
 test('missing metrics leave capabilities untouched', async () => {

@@ -98,11 +98,105 @@ test('after 24 hours without a successful history step, a data problem is record
 
 test('once the backfill is done, the history is checked every hour, so yesterday is completed soon after 00:00Z', async () => {
   const h = harness();
-  h.client.report = async (id, { start }) => (start > Date.parse('2026-01-01T00:00:00Z')
+  h.client.report = async (id, { start }) => (start > Date.parse('2025-12-01T00:00:00Z')
     ? [124, 125, 126, 123, 439, 440].map((c) => reportOf(c, [['2026-12-14', c]]))
     : [reportOf(124, [])]);
   await h.controller.pollHistory();
   await h.controller.pollHistory();
   assert.equal(h.controller.status().backfillDone, true);
   assert.ok(h.controller.historyPoller.nextDelay() <= HOUR, `${h.controller.historyPoller.nextDelay() / MIN} min`);
+});
+
+const ALL = [124, 125, 126, 123, 439, 440];
+
+test('an outage never skips a backfill year: failures count only while the live values still arrive', async () => {
+  const h = harness();
+  let down = true;
+  const starts = [];
+  h.client.report = async (id, opts) => {
+    if (down) throw timeout();
+    starts.push(opts.start);
+    return [reportOf(124, [['2026-12-14', 1200]])];
+  };
+  await step(h); // the first failure comes before the live values fail
+  await step(h);
+  h.client.fail = timeout();
+  await h.poll().catch(() => {});
+  for (let i = 0; i < 10; i += 1) await step(h);
+  assert.equal(h.store.get('kwhHistory').backfill.windows, 0, 'still at the first year');
+  assert.equal(h.store.get('kwhHistory').backfill.failures, 0, 'the count starts again after the outage');
+  down = false;
+  await step(h);
+  assert.equal(starts[0], utcDayStart('2026-12-15') - 365 * DAY);
+  assert.ok(h.store.get('kwhHistory').days['2026-12-14']);
+});
+
+test('a backfill that Itho answered empty starts again once a day arrives, and gets the older years', async () => {
+  const h = harness();
+  let empty = true;
+  h.client.report = async (id, { start, takeMinutes }) => {
+    if (empty) return [];
+    const end = start + takeMinutes * MIN;
+    return ALL.map((c) => reportOf(c, ['2024-06-01', '2025-06-01', '2026-06-01', new Date(h.now()).toISOString().slice(0, 10)]
+      .filter((day) => utcDayStart(day) >= start && utcDayStart(day) < end).map((day, i) => [day, 100 + i])));
+  };
+  await step(h);
+  await step(h);
+  assert.deepEqual(h.store.get('kwhHistory').days, {});
+  empty = false;
+  for (let i = 0; i < 6; i += 1) {
+    h.setNow(h.now() + HOUR);
+    await step(h);
+  }
+  const { days, backfill } = h.store.get('kwhHistory');
+  assert.deepEqual(Object.keys(days).sort(), ['2024-06-01', '2025-06-01', '2026-06-01', '2026-12-14']);
+  assert.equal(backfill.done, true);
+});
+
+test('a heat pump that never reported cooling gives no data problem and no warning, and is not asked for it twice', async () => {
+  const problems = new Problems({ now: () => 0, onLasting: () => {} });
+  const h = harness({ problems });
+  const types = [];
+  h.client.report = async (id, opts) => {
+    types.push(opts.logTypeId);
+    return [124, 125, 123, 439].map((c) => reportOf(c, [['2026-12-13', 100]]));
+  };
+  await step(h);
+  h.setNow(h.now() + DAY);
+  await step(h);
+  assert.deepEqual(types, [3, 2, 3], 'the Avg answer is tried once');
+  assert.deepEqual(problems.list(), []);
+  assert.equal(h.status.warning, null);
+});
+
+test('an empty answer for a year right before a full one is asked again hourly, so no older year is lost; a real start ends after four', async () => {
+  const run = async ({ emptyAnswers, from }) => {
+    const h = harness();
+    let empties = emptyAnswers;
+    let asked = 0;
+    h.client.report = async (id, { start, takeMinutes }) => {
+      asked += 1;
+      const first = Math.max(start, utcDayStart(from));
+      if (asked > 1 && empties > 0) {
+        empties -= 1;
+        return [];
+      }
+      const labels = [];
+      for (let t = first; t < Math.min(start + takeMinutes * MIN, h.now()); t += DAY) labels.push([new Date(t).toISOString().slice(0, 10), 100]);
+      return ALL.map((c) => reportOf(c, labels));
+    };
+    await step(h);
+    await step(h);
+    const retryDelay = h.controller.historyPoller.nextDelay();
+    for (let i = 0; i < 8; i += 1) await step(h);
+    return { retryDelay, ...h.store.get('kwhHistory') };
+  };
+  // an Avg request follows an empty Max answer, so one empty try takes two answers
+  const healed = await run({ emptyAnswers: 2, from: '2024-06-01' });
+  assert.equal(healed.retryDelay, HOUR);
+  assert.equal(Object.keys(healed.days).sort()[0], '2024-06-01');
+  assert.equal(healed.backfill.done, true);
+  const installed = await run({ emptyAnswers: 0, from: '2025-12-15' });
+  assert.equal(Object.keys(installed.days).sort()[0], '2025-12-15');
+  assert.equal(installed.backfill.done, true);
 });

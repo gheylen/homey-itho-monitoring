@@ -130,7 +130,12 @@ test('an exact 0 is no problem, however long it lasts: a sensor that is not fitt
 
 test('a report category that disappears is a problem at once: efficiency hidden, warning shown', async () => {
   const { h, problems } = watched();
-  h.client.report = async () => [124, 125, 126, 123, 439].map((c) => reportOf(c, [['2026-12-14', 100]]));
+  let categories = [124, 125, 126, 123, 439, 440];
+  h.client.report = async () => categories.map((c) => reportOf(c, [['2026-12-13', 100]]));
+  await h.controller.pollHistory();
+  assert.deepEqual(problems.list(), []);
+  categories = categories.filter((c) => c !== 440);
+  h.setNow(h.now() + 24 * 60 * MIN); // the daily refresh
   await h.controller.pollHistory();
   assert.deepEqual(problems.list().map((x) => [x.area, x.what]), [['history', 'report category 440 (ground heat returned) is missing']]);
   assert.match(String(h.status.warning), /t:warnings\.changed/);

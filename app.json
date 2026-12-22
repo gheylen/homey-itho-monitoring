@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
-  "id": "com.gheylen.ithomonitoring",
-  "version": "1.0.0",
+  "id": "com.glennheylen.ithomonitoring",
+  "version": "1.0.1",
   "compatibility": ">=13.6.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -65,8 +65,8 @@
       {
         "id": "data_problem",
         "title": {
-          "en": "Itho data problem",
-          "nl": "Probleem met de gegevens van Itho"
+          "en": "A data problem occurred",
+          "nl": "Er is een gegevensprobleem opgetreden"
         },
         "hint": {
           "en": "Fires once for each problem that has lasted an hour: Itho serves something this app does not expect, such as a value that stopped arriving, a moved address or a changed login page. Only the affected part stops; the rest keeps working. The app's status page lists the current problems; report them with Copy diagnostics from that page.",
@@ -90,8 +90,8 @@
       {
         "id": "login_expired",
         "title": {
-          "en": "The Itho login expired",
-          "nl": "De Itho-login is verlopen"
+          "en": "The login expired",
+          "nl": "De login is verlopen"
         },
         "hint": {
           "en": "Fires once when the app can no longer log in to Itho by itself, for example after a password change. Log in again: open the heat pump, Settings, Repair.",
@@ -293,7 +293,7 @@
         "id": "hot_water_low",
         "title": {
           "en": "Hot water is low",
-          "nl": "Warm water is laag"
+          "nl": "Het warme water is te koud"
         },
         "hint": {
           "en": "Fires at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",
@@ -920,7 +920,7 @@
               },
               "hint": {
                 "en": "The tank top temperature below which 'Hot water is low' fires, at most once a day.",
-                "nl": "De temperatuur boven in de boiler waaronder 'Warm water is laag' afgaat, hoogstens één keer per dag."
+                "nl": "De temperatuur boven in de boiler waaronder 'Het warme water is te koud' afgaat, hoogstens één keer per dag."
               },
               "value": 40,
               "min": 20,

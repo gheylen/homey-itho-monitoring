@@ -169,7 +169,7 @@
       "id": "hot_water_low",
       "title": {
         "en": "Hot water is low",
-        "nl": "Warm water is laag"
+        "nl": "Het warme water is te koud"
       },
       "hint": {
         "en": "Fires at most once a day, when the tank top is below the threshold inside the time window. Both are settings of the heat pump.",

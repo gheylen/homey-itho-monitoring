@@ -158,7 +158,7 @@ test('monitored since, latest values and energy history show in the Homey\'s lan
   const h = harness();
   h.adapter.language = () => 'nl';
   h.adapter.t = dutch;
-  h.client.report = async (id, { start }) => (start > Date.parse('2026-01-01T00:00:00Z')
+  h.client.report = async (id, { start }) => (start > Date.parse('2025-12-01T00:00:00Z')
     ? [124, 125, 126, 123, 439, 440].map((c) => reportOf(c, [['2026-12-01', c], ['2026-12-14', c + 5]]))
     : [reportOf(124, [])]);
   await h.controller.init();
