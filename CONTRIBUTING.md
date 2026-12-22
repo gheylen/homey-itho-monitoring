@@ -57,3 +57,7 @@ Fixtures in `test/fixtures/` come from Itho's portal. Before one is committed:
 - keep only the values a test needs, and nothing that tells about someone's household beyond that.
 
 The same rule holds for issues, comments and documentation: no one's serial number, address, e-mail address or own energy figures.
+
+## Licence
+
+What you contribute is licensed under the GNU GPL, version 3 or later, like the rest of the app.

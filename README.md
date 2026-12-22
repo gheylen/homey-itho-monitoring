@@ -313,9 +313,11 @@ The app is read-only, and it uses the same portal API that the resident portal u
 
 ## License
 
-[MIT](LICENSE) © 2026 gheylen
+Copyright © 2026 gheylen. Free software under the [GNU General Public License](LICENSE), version 3 or later: you may use, change and share it, and whoever distributes a version of it, for free or for money, must keep this notice and share its source under the same licence.
 
-The MIT licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: they are Itho Daalderop's own product and installation photos, used only to show which device the app supports.
+Versions up to 1.0.3 were released under the MIT licence.
+
+The licence does not cover the product images in `assets/images/` and `drivers/wpu/assets/images/`: they are Itho Daalderop's own product and installation photos, used only to show which device the app supports.
 
 ## Nederlands
 
